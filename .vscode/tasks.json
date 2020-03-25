@@ -1,0 +1,60 @@
+{
+    // See https://go.microsoft.com/fwlink/?LinkId=733558
+    // for the documentation about the tasks.json format
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "List the current folder content",
+            "type": "shell",
+            "command": "ls -l"
+
+        },
+        {
+            "label": "Build Sextant",
+            "type": "shell",
+            "windows": {
+                "command": "C:\\Program Files\\nodejs\\node.exe"
+            },
+            "linux": {
+                "command": "make"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Run Sextant",
+            "type": "shell",
+            "windows": {
+                "command": "C:\\Program Files\\nodejs\\node.exe"
+            },
+            "linux": {
+                "comments": "To quit Alt + 2 > quit",
+                "command": "cd build/boot; qemu-system-x86_64 -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Run Sextant (nographic)",
+            "type": "shell",
+            "windows": {
+                "command": "C:\\Program Files\\nodejs\\node.exe"
+            },
+            "linux": {
+                "comments": "To quit Alt + 2 > quit",
+                "command": "cd build/boot; qemu-system-x86_64 -curses -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}
