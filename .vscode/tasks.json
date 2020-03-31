@@ -10,12 +10,45 @@
 
         },
         {
+            "label": "Download and install the windows dependencies (Windows10)",
+            "type": "shell",
+            "windows": {
+                "command": [
+                    "if (Test-Path -Path 'C:\\sextant') {rmdir -r C:\\sextant};",
+                    "if (Test-Path -Path 'C:\\extract_sextant') {rmdir -r C:\\extract_sextant};",
+                    "Invoke-WebRequest http://www.menaud.fr/Cours/Systeme/Subjects/Codes/PS1/sextant_Win10_64.zip -O sextant_Win10_64.zip;",
+                    "Expand-Archive -Force sextant_Win10_64.zip C:\\extract_sextant;",
+                    "mv C:\\extract_sextant\\sextant C:\\sextant;",
+                    "rmdir -r C:\\extract_sextant;",
+                    "rm sextant_Win10_64.zip;"
+                ],
+                "options": {
+                    "env": {
+                        "PATH": "C:\\sextant\\ccompil"
+                    }
+                }
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
             "label": "Build Sextant",
             "type": "shell",
             "windows": {
-                "command": "C:\\Program Files\\nodejs\\node.exe"
+                "command": "make",
+                "options": {
+                    "env": {
+                        "PATH": "C:\\sextant\\ccompil"
+                    }
+                }
             },
             "linux": {
+                "command": "make"
+            },
+            "osx": {
                 "command": "make"
             },
             "group": {
@@ -28,11 +61,45 @@
             "label": "Run Sextant",
             "type": "shell",
             "windows": {
-                "command": "C:\\Program Files\\nodejs\\node.exe"
+                "command": "cd build/boot; c:\\sextant\\qemu\\qemu.exe -L \"c:\\sextant\\qemu\" -net nic,model=ne2k_isa -net user -tftp ./ -cdrom grub.iso",
+                "options": {
+                    "env": {
+                        "PATH": "C:\\sextant\\ccompil"
+                    }
+                }                
             },
             "linux": {
                 "comments": "To quit Alt + 2 > quit",
                 "command": "cd build/boot; qemu-system-x86_64 -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
+            },
+            "osx": {
+                "comments": "To quit Alt + 2 > quit",
+                "command": "cd build/boot; qemu-system-x86_64 -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Debug Sextant",
+            "type": "shell",
+            "windows": {
+                "command": "cd build/boot; c:\\sextant\\qemu\\qemu.exe -S -s -L \"c:\\sextant\\qemu\" -net nic,model=ne2k_isa -net user -tftp ./ -cdrom grub.iso",
+                "options": {
+                    "env": {
+                        "PATH": "C:\\sextant\\ccompil"
+                    }
+                }
+            },
+            "linux": {
+                "comments": "To quit Alt + 2 > quit",
+                "command": "cd build/boot; qemu-system-i386 -S -s -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
+            },
+            "osx": {
+                "comments": "To quit Alt + 2 > quit",
+                "command": "cd build/boot; qemu-system-i386 -S -s -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
             },
             "group": {
                 "kind": "build",
@@ -47,6 +114,10 @@
                 "command": "C:\\Program Files\\nodejs\\node.exe"
             },
             "linux": {
+                "comments": "To quit Alt + 2 > quit",
+                "command": "cd build/boot; qemu-system-x86_64 -curses -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
+            },
+            "osx": {
                 "comments": "To quit Alt + 2 > quit",
                 "command": "cd build/boot; qemu-system-x86_64 -curses -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
             },
