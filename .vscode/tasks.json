@@ -61,7 +61,7 @@
             "label": "Run Sextant",
             "type": "shell",
             "windows": {
-                "command": "cd build/boot; c:\\sextant\\qemu\\qemu.exe -L \"c:\\sextant\\qemu\" -net nic,model=ne2k_isa -net user -tftp ./ -cdrom grub.iso",
+                "command": "cd build/boot; c:\\sextant\\qemu\\qemu.exe -L \"c:\\sextant\\qemu\" -no-kqemu -net 'nic,model=ne2k_isa' -net user -tftp ./ -cdrom grub.iso",
                 "options": {
                     "env": {
                         "PATH": "C:\\sextant\\ccompil"
