@@ -85,7 +85,7 @@ SECTIONS
     __e_load = .;
 
     /* Beginning of the BSS section (global uninitialized data) */
-    .bss SIZEOF(.rodata) + ADDR(.rodata) +600 :
+    .bss SIZEOF(.rodata) + ADDR(.rodata) + 10000 :
     {   *(.bss)
         *(COMMON)
 
