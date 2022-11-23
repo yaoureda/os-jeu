@@ -116,11 +116,11 @@
             },
             "linux": {
                 "comments": "To quit Alt + 2 > quit",
-                "command": "cd build/boot; qemu-system-x86_64 -curses -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
+                "command": "cd build/boot; qemu-system-x86_64 -display curses -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
             },
             "osx": {
                 "comments": "To quit Alt + 2 > quit",
-                "command": "cd build/boot; qemu-system-x86_64 -curses -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
+                "command": "cd build/boot; qemu-system-x86_64 -display curses -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
             },
             "group": {
                 "kind": "build",
@@ -141,11 +141,11 @@
             },
             "linux": {
                 "comments": "To quit Alt + 2 > quit",
-                "command": "cd build/boot; qemu-system-i386 -curses  -S -s -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
+                "command": "cd build/boot; qemu-system-i386 -display curses -S -s -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
             },
             "osx": {
                 "comments": "To quit Alt + 2 > quit",
-                "command": "cd build/boot; qemu-system-i386 -curses -S -s -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
+                "command": "cd build/boot; qemu-system-i386 -display curses -S -s -net nic,model=ne2k_isa -net user,tftp=./ -cdrom grub.iso"
             },
             "group": {
                 "kind": "build",
