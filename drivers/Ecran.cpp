@@ -1,6 +1,6 @@
 #include "Ecran.h"
 
-// Ici nous allons manipuler un tableau ecran dont on fixe l'origine au début de la zone mémoire video.
+// Ici nous allons manipuler un tableau ecran dont on fixe l'origine au dï¿½but de la zone mï¿½moire video.
 
 volatile caseEcran* Ecran::origine = (volatile caseEcran*)VIDEO;
 
@@ -103,10 +103,10 @@ void Ecran::avancerPositionCourrante(){
 	int c = getColonne();
 	int l = getLigne();
 	c=c+1;
-	if(c >=COLONNES){//hors de l'écran, trop à  droite
+	if(c >=COLONNES){//hors de l'ï¿½cran, trop ï¿½ droite
 		c = 0;
 		l++;
-		if(l>=LIGNES){//hors de l'écran, trop bas
+		if(l>=LIGNES){//hors de l'ï¿½cran, trop bas
 			defilement(1);
 			l--;
 		}
@@ -122,7 +122,7 @@ void Ecran::sautDeLigne(){
 	c=0;
 	l=l+1;
 
-	if(l>=LIGNES){//hors de l'écran, trop bas
+	if(l>=LIGNES){//hors de l'ï¿½cran, trop bas
 			defilement(1);
 			l--;
 		}
@@ -157,12 +157,12 @@ void Ecran::afficherCaractere(Couleur prPlan,Couleur arPlan,const char caractere
 	avancerPositionCourrante();
 }
 
-// Affiche un Caractere a la position donnée en parametre (l,c)
+// Affiche un Caractere a la position donnï¿½e en parametre (l,c)
 
 void Ecran::afficherCaractere(int l,int c,Couleur prPlan,Couleur arPlan,const char caractere) {
 	unsigned char attribut = coderAttribut(prPlan, arPlan);
 
-	//Si en dehors de l'écran, ne rien faire
+	//Si en dehors de l'ï¿½cran, ne rien faire
 	if ((c >=COLONNES) || (l >= LIGNES)) return;
 
 	int position = l * COLONNES + c; // position lineaire relative
@@ -183,8 +183,8 @@ void Ecran::afficherMot(int l,int c,const char *mot,Couleur prPlan) {
 void Ecran::afficherMot(const char *mot,Couleur prPlan) {
 	int i=0;
 
-	while(mot[i]!='\0'){ // '\0' : caractère de fin
-		if(mot[i] == '\n'){ // '\n' : passage à  la ligne
+	while(mot[i]!='\0'){ // '\0' : caractï¿½re de fin
+		if(mot[i] == '\n'){ // '\n' : passage ï¿½ la ligne
 			sautDeLigne();
 		}else
 			afficherCaractere(prPlan,arrierePlan, mot[i]);
@@ -204,7 +204,7 @@ void Ecran::afficherCurseur(){
 
 }
 
-// gere le défilement de nline d'un coup. les nouvelles lignes ont pour fond la couler de fond courante
+// gere le dï¿½filement de nline d'un coup. les nouvelles lignes ont pour fond la couler de fond courante
 
 void Ecran::defilement(int nline) {
 	int i,j;
@@ -246,7 +246,7 @@ void Ecran::afficherChiffre(int l,int c, const int valeur){
 			 count=count+1;
 		 }
 
-		// ajout du signe si valeur est négative
+		// ajout du signe si valeur est nï¿½gative
 		 if (valeur<0){
 			 chaine[count]='-';
 			 count=count+1;
@@ -256,7 +256,7 @@ void Ecran::afficherChiffre(int l,int c, const int valeur){
 			 resultat[j]=chaine[i];
 		 }
 
-		 // ajout du caractère de fin de chaine */
+		 // ajout du caractï¿½re de fin de chaine */
 		 resultat[count]='\0';
 
 		afficherMot(l,c,resultat, BLANC);
@@ -268,52 +268,36 @@ void Ecran::afficherChiffre( const int valeur){
 
 }
 
+char int2char(unsigned int n, int base) {
+	if (n < 10) return '0' + n;
+	else {
+		return 'A' + n - 10;
+	}
+}
+
 void Ecran::afficherBase(unsigned int entier,int base,Couleur prPlan) {
-	int pret[9],compt;
-	unsigned int nb;
-	if(entier == 0)
-		afficherCaractere(ligne,colonne,prPlan,NOIR,48);
-	else
-		if(entier == 0x0FFFFFF8)
-			afficherMot("Fin de cluster\n");
-		else
-			if(entier > 999999999)
-				afficherMot("Entier trop grand\n");
-			else {
-				for(int i=0;i<9;i++)
-					pret[i] = -1;
-				for(nb=base,compt=0;entier >= nb; nb*=base,compt++);
-				while(compt >= 0){
-					nb /= base;
-					pret[compt] = entier / nb;
-					entier = entier - pret[compt] * nb;
-					compt--;
-				}
-				for(int i=8;i>=0;i--)
-					if(pret[i]>=0){
-						switch(pret[i]) {
-						case 10 :
-							afficherCaractere(ligne,colonne,prPlan,NOIR,'a');
-							break;
-						case 11 :
-							afficherCaractere(ligne,colonne,prPlan,NOIR,'b');
-							break;
-						case 12 :
-							afficherCaractere(ligne,colonne,prPlan,NOIR,'c');
-							break;
-						case 13 :
-							afficherCaractere(ligne,colonne,prPlan,NOIR,'d');
-							break;
-						case 14 :
-							afficherCaractere(ligne,colonne,prPlan,NOIR,'e');
-							break;
-						case 15 :
-							afficherCaractere(ligne,colonne,prPlan,NOIR,'f');
-							break;
-						default :
-							afficherCaractere(ligne,colonne,prPlan,NOIR,pret[i]+48);
-						}
-					colonne=colonne+1;
-					}
-				}
+	char buff[64], *cur = buff;
+
+	if (base <= 2 || base >= 30) {
+		return;
+	}
+
+	if (entier == 0) {
+		afficherMot("0", prPlan);
+	}
+	else {
+		while (entier > base) {
+			*cur = int2char(entier % base, base);
+			entier /= base;
+
+			cur++;
+		}
+		*cur = int2char(entier, base);
+
+		while (cur >= buff) 
+		{
+			afficherCaractere(prPlan, arrierePlan, *cur);
+			cur--;
+		}
+	}
 }

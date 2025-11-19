@@ -36,6 +36,7 @@ public :
 	static void *startme(void *thread) {
         ((Threads*)thread)->run();
         ((Threads*)thread)->Exit();
+		return nullptr;
 	};
 
 	 virtual void run(){};

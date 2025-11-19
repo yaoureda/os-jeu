@@ -24,9 +24,12 @@ void Hello::init(){
 
 void Hello::run(){
 
+	sem1->P();
 	for ( ; *str != '\n' ; str++)
 	    {
+			sem2->P();
 			e->afficherCaractere(BLANC,NOIR,*str);
+			sem2->V();
 	}
 
 }

@@ -14,7 +14,9 @@ Cons::Cons(Semaphore *sem,char *tab,Ecran *ec){
 void Cons::run(){
 	int i=0;
 	char c;
+	// sema->P();
 	while (true) {
+		sema->P();
 		c=tableauProCons[i++];
 		ecran->afficherCaractere(10,(i-1),BLANC,NOIR,c);
 	}

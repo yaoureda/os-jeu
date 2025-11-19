@@ -36,7 +36,6 @@ struct uneStruct ready_thread[MAX_THREAD];
 struct uneStructWaiting waiting_thread[MAX_THREAD];
 
 
-
 sextant_ret_t sched_subsystem_setup() {
 	int i;
 

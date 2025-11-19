@@ -13,8 +13,14 @@ Mutex::Mutex(){
 };
 
 void Mutex::lock(){
+	lActivite = thread_get_current();
+	P();
 };
 
 sextant_ret_t Mutex::unlock(){
-
+	if (lActivite == thread_get_current()) {
+		V();
+		return SEXTANT_OK;
+	}
+	else return SEXTANT_ERROR;
 };

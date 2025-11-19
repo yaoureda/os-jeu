@@ -1,6 +1,5 @@
 #include <hal/multiboot.h>
 #include <drivers/Ecran.h>
-#include <Applications/SuperPong/SuperPong.h>
 #include <drivers/PortSerie.h>
 
 // TP2
@@ -10,7 +9,6 @@
 #include <sextant/interruptions/handler/handler_clavier.h>
 #include <drivers/timer.h>
 #include <drivers/Clavier.h>
-#include <Applications/Horloge/Horloge.h>
 // TP3
 #include <sextant/memoire/memoire.h>
 
@@ -18,14 +16,16 @@
 #include <sextant/ordonnancements/cpu_context.h>
 #include <sextant/ordonnancements/preemptif/thread.h>
 #include <sextant/types.h>
-// TP5
-#include <Applications/HelloThread/Hello.h>
-#include <Applications/HelloThread/InfiniteHello.h>
+
 
 #include <sextant/Synchronisation/Spinlock/Spinlock.h>
 
-#include <Applications/ProdCons/Prod.h>
-#include <Applications/ProdCons/Cons.h>
+#include <hal/pci.h>
+#include <drivers/vga.h>
+#include <drivers/EcranBochs.h>
+
+#include <sextant/sprite.h>
+
 
 extern char __e_kernel,__b_kernel, __b_data, __e_data,  __b_stack, __e_load ;
 int i;
@@ -33,57 +33,80 @@ int i;
 extern vaddr_t bootstrap_stack_bottom; //Adresse de début de la pile d'exécution
 extern size_t bootstrap_stack_size;//Taille de la pile d'exécution
 
+void demo_vga() {
+	set_vga_mode13(); // set VGA mode
+	set_palette_vga(palette_vga); // set to given palette
 
-struct cpu_state *ctxt_hello1;
-struct cpu_state *ctxt_hello2;
-struct cpu_state *ctxt_main;
-vaddr_t hello1_stack, hello2_stack;
-char tab1[1024];
-char tab2[1024];
-
-Ecran ecran;
-
-static void thr_hello1 (char *str)
-{
-	sched_set_waiting (thread_get_current(),true);
-	thread_yield();
-	ecran.afficherMot(str,BLANC);
-	ecran.sautDeLigne();
-	thread_exit();
-
-}
-static void thr_hello2 (char *str)
-{
-	while (1) switch_to_next_thread(YIELD_MYSELF);
-	ecran.afficherMot(str,BLANC);
-	ecran.sautDeLigne();
-	thread_exit();
-
+	ui16_t offset = 0;
+	while(1) {
+		clear_vga_screen(0); // put the color 0 on each pixel
+		plot_square(offset, 50, 25, 4); // plot a square of 25 width at 50,50 of color 4
+		draw_sprite(sprite_door_data, 32, 32, 100,100); // draw the 32x32 sprite at 100,100
+		offset = (offset + 1) % 640;
+	}
 }
 
-void preemp1_thr_print_hello_world ()
-{
-	create_kernel_thread((kernel_thread_start_routine_t) thr_hello2, (void*) "Thread 2 schedule\n");
-	create_kernel_thread((kernel_thread_start_routine_t) thr_hello1, (void*) "Thread 1 schedule\n");
+void demo_bochs_8() {
+	ui16_t WIDTH = 640, HEIGHT = 400;
+	EcranBochs vga(WIDTH, HEIGHT, VBE_MODE::_8);
+	const char SPEED = 2;
+	Clavier c;
+
+    vga.init();
+    vga.clear(0);
+
+    // only usefull in 4 or 8 bits modes
+    vga.set_palette(palette_vga);
+    vga.plot_palette(0, 0, 25);
+
+	int x = 0, y = 0;
+
+	while (true) {
+
+		if (c.is_pressed(AZERTY::K_Z)) {
+			y -= SPEED;
+			if (y < 0) y += HEIGHT;
+		}
+		if (c.is_pressed(AZERTY::K_Q)) {
+			x -= SPEED;
+			if (x < 0) x += WIDTH;
+		}
+		if (c.is_pressed(AZERTY::K_S)) {
+			y = (y + SPEED) % HEIGHT;
+		}
+		if (c.is_pressed(AZERTY::K_D)) {
+			x = (x + SPEED) % WIDTH;
+		}
+		
+		vga.clear(1);
+		vga.plot_sprite(sprite_data, SPRITE_WIDTH, SPRITE_HEIGHT, x, y);
+		vga.swapBuffer(); // call this after you finish drawing your frame to display it, it avoids screen tearing
+	}
 }
 
+void demo_bochs_32() {
+	EcranBochs vga(640, 400, VBE_MODE::_32);
 
+	vga.init();
+	
+	ui8_t offset = 0;
+	while(true) {
+		
+		for (int y = 0; y < vga.getHeight(); y++) {
+			for (int x = 0; x < vga.getWidth(); x++) {
+				vga.paint(x, y, 
+					(~x << y%3) + offset & y, 
+					~offset * (x & ~y), 
+					offset | (~y < 2 - x % 16));
+			}
+		}
+		++offset;
+	}
+}
 
 extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
 	Ecran ecran;
 	Timer timer;
-
-	Hello monHello1(&ecran,1);
-	Hello *monHello2;
-	Hello *monHello3;
-	InfiniteHello *monHello4;
-
-	Semaphore sem1;
-	Semaphore sem2;
-
-	Spinlock spinlock;
-	int spin=1;
-
 
 	idt_setup();
 	irq_setup();
@@ -106,49 +129,13 @@ extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
 	thread_subsystem_setup(bootstrap_stack_bottom,bootstrap_stack_size);
 	sched_subsystem_setup();
 
-	sem1.V();
-
 	irq_set_routine(IRQ_TIMER, sched_clk);
 
-	// Question 1
-
-	ecran.afficherMot("Question 1:\n");
-	preemp1_thr_print_hello_world();
-	while (true);
-
-	// Question 2
-	char tab[1024];
-	Cons conso(&sem1,tab,&ecran);
-	Prod produ(&sem1,tab,&ecran);
-
-	conso.start();
-	produ.start();
-
-	// Question 4
-
-	// monHello2 = new Hello(&ecran,2,???,???,"Hlowrd\n");
-	// monHello3 = new Hello(&ecran,3,???,???,"el ol\n");
-
-	// monHello2->start();
-	// monHello3->start();
-
-	// Question 5
-
-	/*
-	monHello4 = new InfiniteHello(&ecran,4,&sem2,&sem1,"Tutu \n");
-
-	monHello4->start();
-
-	spinlock.Take(&spin);
-
-	while(1) ecran.afficherMot("Toto  ",BLANC);
-
-	spinlock.Release(&spin);
-*/
+	// initialize pci bus to detect GPU address
+	checkBus(0);
 
 
-
-
-		while (true);
-
+	// demo_vga();
+	demo_bochs_8();
+	// demo_bochs_32();
 }

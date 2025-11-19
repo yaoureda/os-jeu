@@ -1,7 +1,5 @@
 #include <hal/fonctionsES.h>
 
-
-
 /**
  * Fonction permettant d'écrire un octet (caractère non signé) sur un port d'entrées/sorties
  */
@@ -10,13 +8,20 @@
 void ecrireOctet(unsigned char value, int port){
 	__asm__ volatile (
 			"outb %b0,%w1"
-			::"a" (value),"Nd" (port)
+			::"a" (value),"Nd" (port) : "memory"
 	);
 }
 void ecrireMot(ui16_t value,int port) {
 	__asm__ volatile (
 			"outw %w0,%w1"
-			::"a" (value),"Nd" (port)
+			::"a" (value),"Nd" (port) : "memory"
+	);
+}
+
+void ecrireMotLong(ui32_t value, int port) {
+	__asm__ volatile (
+		"outl %k0,%w1"
+		::"a" (value),"Nd" (port) : "memory"
 	);
 }
 
@@ -26,9 +31,10 @@ void ecrireMot(ui16_t value,int port) {
 unsigned char lireOctet(int port){
 	unsigned char result;
 	__asm__ volatile (
-			"inb %w1,%0"
+			"inb %w1,%b0"
 			:"=a" (result)
 			:"Nd" (port)
+			: "memory"
 	);
 	return result;
 }
@@ -39,6 +45,18 @@ ui16_t lireMot(int port) {
 			"inw %w1,%w0"
 			:"=a" (result)
 			:"Nd" (port)
+			: "memory"
+	);
+	return result;
+}
+
+ui32_t lireMotLong(int port) {
+	ui32_t result;
+	__asm__ volatile (
+			"inl %w1,%k0"
+			:"=a" (result)
+			:"Nd" (port)
+			: "memory"
 	);
 	return result;
 }
