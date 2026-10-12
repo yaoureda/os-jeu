@@ -4,13 +4,13 @@ int a = 0;
 /**
  * Permet de compter le nombre d'interruption de l'horloge.
  */
-int compt = 0;
-int secondes =0;
+volatile int compt = 0;
+volatile int secondes =0;
 
 void ticTac(int o) {
-	compt++;
+	compt = compt + 1;
 	if(compt%1000==0) {
-		secondes++;
+		secondes = secondes + 1;
 		if(a == 9)
 			a=0;
 		else

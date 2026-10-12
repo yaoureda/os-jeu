@@ -19,7 +19,7 @@
 
 #include "timer.h"
 
-extern int secondes;
+extern volatile int secondes;
 
 
 /**

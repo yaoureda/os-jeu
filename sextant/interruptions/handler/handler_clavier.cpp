@@ -10,11 +10,13 @@ static char leds;
 #include "handler_clavier.h"
 #include <hal/fonctionsES.h>
 
-int posBuf=0;
-char buf[256];
-bool modifBuf=false;
+/* Variables modifiees par l'interruption clavier et lues par les threads :
+   volatile oblige le compilateur a les relire en memoire a chaque acces */
+volatile int posBuf=0;
+volatile char buf[256];
+volatile bool modifBuf=false;
 
-bool key_pressed[126];
+volatile bool key_pressed[126];
 
 int writechar(int sc) {
 	int ch = 0;
@@ -228,8 +230,8 @@ void handler_clavier(int irq) {
 		case EN:
 			modifBuf = true;
 			buf[posBuf]='\n';
-			if(posBuf<256)
-				posBuf++;
+			if(posBuf<255)
+				posBuf = posBuf + 1;
 			buf[posBuf]='\0';
 			break;
 		case TAB:
@@ -238,8 +240,8 @@ void handler_clavier(int irq) {
 		default:
 			modifBuf = true;
 			buf[posBuf]=cc;
-			if(posBuf<256)
-				posBuf++;
+			if(posBuf<255)
+				posBuf = posBuf + 1;
 			buf[posBuf]='\0';
 			break;
 		}
