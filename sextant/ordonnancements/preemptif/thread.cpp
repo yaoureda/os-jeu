@@ -45,8 +45,29 @@ extern "C" {
 static struct thread thread_list[MAX_THREAD];
 stack_t thread_stack[MAX_THREAD];
 
+static struct thread * create_kernel_thread_irq_off(kernel_thread_start_routine_t start_func,void *start_arg);
+
+/**
+ * Choisit le prochain thread a executer (interruptions desactivees).
+ * Si aucun thread n'est pret (tous attendent un semaphore...), attend
+ * avec les interruptions activees qu'une interruption en reveille un,
+ * au lieu de basculer vers un thread inexistant.
+ */
+static struct thread * next_thread_to_run(struct thread *myself, bool do_yield) {
+	struct thread *next_thread = reschedule(myself, do_yield);
+	while (next_thread == NULL_THREAD) {
+		asm volatile("sti\n hlt\n cli" ::: "memory");
+		next_thread = reschedule(myself, do_yield);
+	}
+	return next_thread;
+}
+
 void sched_clk(int intid) {
-   thread_yield();
+	/* Pas de preemption si le thread courant n'est pas en cours
+	   d'execution : il attend dans next_thread_to_run() qu'un autre
+	   thread devienne pret */
+	if (current_thread->state == THR_RUNNING)
+		thread_yield();
 }
 
 struct thread *thread_get_current(){
@@ -87,6 +108,18 @@ sextant_ret_t thread_subsystem_setup(vaddr_t init_thread_stack_base_addr,size_t 
 }
 
 struct thread * create_kernel_thread(kernel_thread_start_routine_t start_func,void *start_arg){
+	struct thread *new_thread;
+	ui32_t flags;
+
+	/* L'interruption d'horloge ne doit pas changer de thread pendant
+	   qu'on modifie la table des threads */
+	disable_IRQs(flags);
+	new_thread = create_kernel_thread_irq_off(start_func, start_arg);
+	restore_IRQs(flags);
+	return new_thread;
+}
+
+static struct thread * create_kernel_thread_irq_off(kernel_thread_start_routine_t start_func,void *start_arg){
 	int i;
 	struct thread *new_thread;
 	void *temp;
@@ -138,10 +171,14 @@ static void delete_thread(struct thread *thr){
 
 void thread_exit() {
 	struct thread *myself, *next_thread;
+	ui32_t flags;
+	/* Pas de restore_IRQs : le thread ne reprendra jamais, le thread
+	   suivant retrouve ses propres flags (donc ses interruptions) */
+	disable_IRQs(flags);
 	myself = thread_get_current();
 	/* Prepare to run the next thread */
 	myself->state = THR_ZOMBIE;
-	next_thread = reschedule(myself, false);
+	next_thread = next_thread_to_run(myself, false);
 	/* Immediate switch to next thread */
 	set_current(next_thread);
 	cpu_context_exit_to(next_thread->cpu_state,(cpu_kstate_function_arg1_t*) delete_thread,(ui32_t) myself);
@@ -159,14 +196,19 @@ thread_state_t thread_get_state(struct thread *thr) {
  */
 sextant_ret_t switch_to_next_thread(switch_type_t operation) {
 	struct thread *myself, *next_thread;
-	(current_thread->state == THR_RUNNING);
+	ui32_t flags;
+	/* L'interruption d'horloge ne doit pas relancer l'ordonnanceur
+	   pendant qu'on modifie ses files et le thread courant. Si on change
+	   de thread, ses flags (et donc l'etat des interruptions) sont
+	   sauvegardes par cpu_context_switch et restaures a son retour */
+	disable_IRQs(flags);
 	/* Interrupt handlers are NOT allowed to block ! */
 	myself = (struct thread*)current_thread;
 	/* Make sure that if we are to be marked "BLOCKED", we have any reason of effectively being blocked */
 	if(BLOCK_MYSELF == operation)
 		myself->state = THR_BLOCKED;
 	/* Identify the next thread */
-	next_thread = reschedule(myself,(YIELD_MYSELF == operation));
+	next_thread = next_thread_to_run(myself,(YIELD_MYSELF == operation));
 	/* Avoid context switch if the context does not change */
 	if (myself != next_thread) {
 		//Actual CPU context switch
@@ -175,6 +217,7 @@ sextant_ret_t switch_to_next_thread(switch_type_t operation) {
 	}
 	else/* No context switch but still update ID of current thread */
 		set_current(next_thread);
+	restore_IRQs(flags);
 	return SEXTANT_OK;
 }
 

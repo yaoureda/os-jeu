@@ -80,19 +80,18 @@ static sextant_ret_t add_in_ready_queue(struct thread *thr,bool insert_at_tail){
 	return SEXTANT_OK;
 }
 
+/* Renvoie NULL_THREAD si aucun thread n'est pret (au lieu de boucler) */
 struct thread * pop_in_ready_queue(){
-	int found=0;
-
-	while (!found) {
+	for (int n = 0; n < MAX_THREAD; n++) {
 		if (current_pos>=MAX_THREAD) current_pos=0;
 		if (ready_thread[current_pos].free==0) {
-			found=1;
 			ready_thread[current_pos].free=1;
 			number_thread_ready--;
+			return ready_thread[current_pos++].thread;
 		}
 		current_pos++;
 	}
-	return ready_thread[current_pos-1].thread;
+	return NULL_THREAD;
 }
 
 static sextant_ret_t add_in_waiting_queue(struct thread *thr,bool insert_at_tail,int event){
@@ -118,60 +117,62 @@ static sextant_ret_t add_in_waiting_queue(struct thread *thr,bool insert_at_tail
 	return SEXTANT_OK;
 }
 
+/* Renvoie NULL_THREAD si aucun thread n'attend event (au lieu de boucler) */
 struct thread * pop_in_waiting_queue(int event){
-	int found=0;
+	struct thread *thr = NULL_THREAD;
+	ui32_t flags;
 
-	while (!found) {
+	disable_IRQs(flags);
+	for (int n = 0; n < MAX_THREAD; n++) {
 		if (wait_current_pos>=MAX_THREAD) wait_current_pos=0;
-		if ((waiting_thread[wait_current_pos].free==0) && (waiting_thread[wait_current_pos].event==event)) {
-			found=1;
+		if ((waiting_thread[wait_current_pos].free==0) && (waiting_thread[wait_current_pos].event==(unsigned int)event)) {
 			waiting_thread[wait_current_pos].free=1;
 			number_thread_waiting--;
+			thr = waiting_thread[wait_current_pos++].thread;
+			break;
 		}
 		wait_current_pos++;
 	}
-	return waiting_thread[wait_current_pos-1].thread;
+	restore_IRQs(flags);
+	return thr;
 }
 
+/* Les fonctions publiques desactivent les interruptions : l'horloge
+   (sched_clk) modifie aussi ces files */
 sextant_ret_t sched_set_ready(struct thread *thr){
-	sextant_ret_t retval;
+	sextant_ret_t retval = SEXTANT_OK;
+	ui32_t flags;
 
+	disable_IRQs(flags);
 	/* Don't do anything for already ready threads */
-	if (THR_READY == thr->state)
-		return SEXTANT_OK;
-	/* Real-time thread: schedule it for the present turn */
-	retval = add_in_ready_queue(thr, true);
+	if (THR_READY != thr->state)
+		retval = add_in_ready_queue(thr, true);
+	restore_IRQs(flags);
 	return retval;
 }
 
 sextant_ret_t sched_set_waiting(struct thread *thr,int event){
-	sextant_ret_t retval;
+	sextant_ret_t retval = SEXTANT_OK;
+	ui32_t flags;
 
-	/* Don't do anything for already ready threads */
-	if (THR_WAITING == thr->state)
-		return SEXTANT_OK;
-	/* Real-time thread: schedule it for the present turn */
-	retval = add_in_waiting_queue(thr, true,event);
+	disable_IRQs(flags);
+	/* Don't do anything for already waiting threads */
+	if (THR_WAITING != thr->state)
+		retval = add_in_waiting_queue(thr, true,event);
+	restore_IRQs(flags);
 	return retval;
 }
 
 struct thread * reschedule(struct thread *current_thread,bool do_yield) {
-	if(THR_ZOMBIE == current_thread->state)
+	/* Take into account the current executing thread only if it is
+	   still running: a zombie, blocked or waiting thread must not come
+	   back, and a thread already marked ready is already in the queue */
+	if (THR_RUNNING == current_thread->state)
 	{
-		/* Don't think of returning to this thread since it is
-	 terminated */
-		/* Nop */
-	}
-	else
-	if (THR_BLOCKED != current_thread->state)
-			if (THR_WAITING != current_thread->state)
-				{
-				/* Take into account the current executing thread unless it is
-				 marked blocked */
-				if (do_yield)/* Ok, reserve it for next turn */
-					add_in_ready_queue(current_thread, true);
-				else	/* Put it at the head of the active list */
-					add_in_ready_queue(current_thread, false);
+		if (do_yield)/* Ok, reserve it for next turn */
+			add_in_ready_queue(current_thread, true);
+		else	/* Put it at the head of the active list */
+			add_in_ready_queue(current_thread, false);
 	}
 	/* The next thread is that at the head of the ready list */
 	if (number_thread_ready > 0)
