@@ -25,12 +25,12 @@
  */
 
 #include <sextant/types.h>
-#include <drivers/Ecran.h>
+#include <drivers/Screen.h>
 #include <sextant/interruptions/irq.h>
-#include <sextant/memoire/memoire.h>
-#include <sextant/ordonnancements/cpu_context.h>
-#include <sextant/ordonnancements/preemptif/sched.h>
-//#include <sextant/ordonnancements/time.h>
+#include <sextant/memory/memory.h>
+#include <sextant/scheduling/cpu_context.h>
+#include <sextant/scheduling/preemptive/sched.h>
+//#include <sextant/scheduling/time.h>
 
 
 #define THREAD_KERNEL_STACK_SIZE (8192)

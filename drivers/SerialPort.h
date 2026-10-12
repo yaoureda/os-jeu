@@ -1,5 +1,5 @@
 /*
- * PortSerie.h
+ * SerialPort.h
  *
  *  Created on: 4 août 2008
  *      Author: jmenaud
@@ -8,7 +8,7 @@
 #ifndef PORTSERIE_H_
 #define PORTSERIE_H_
 
-#include <hal/fonctionsES.h>
+#include <hal/ioports.h>
 
 #define PORT_COM1 0x3F8
 

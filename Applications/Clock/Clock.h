@@ -1,13 +1,13 @@
 #ifndef HORLOGE_H
 #define HORLOGE_H
 
-#include <drivers/Ecran.h>
-#include <drivers/Clavier.h>
+#include <drivers/Screen.h>
+#include <drivers/Keyboard.h>
 #include <sextant/types.h>
 #include <drivers/timer.h>
 
 /**
- * @file Horloge.h
+ * @file Clock.h
  * @class Horloge
  * @brief Une horloge comptant de 0 à 9 lors des interruptions du timer.
  */

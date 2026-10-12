@@ -2,7 +2,7 @@
 
 In this zip file you will find two VGA drivers you can use for your project.
 The first one (`drivers/vga.cpp` and `drivers/vga.h`), will permit to switch to [VGA mode](https://en.wikipedia.org/wiki/Mode_13h) (320x200, 256 colors), set a palette and plot imported sprites.
-The second one, the Bochs driver (`EcranBochs` class template in `drivers/EcranBochs.h`), enables a more powerful [graphic backend](https://wiki.osdev.org/Bochs_VBE_Extensions) with configurable screen size and color depth (from 8 bits per pixel to 32). 8 bit depth use the same palette logic as the VGA driver, 15 bits and more give you access to direct RGB color.
+The second one, the Bochs driver (`EcranBochs` class template in `drivers/BochsScreen.h`), enables a more powerful [graphic backend](https://wiki.osdev.org/Bochs_VBE_Extensions) with configurable screen size and color depth (from 8 bits per pixel to 32). 8 bit depth use the same palette logic as the VGA driver, 15 bits and more give you access to direct RGB color.
 
 If you plan to use 4 or 8 bits palettes the next sections are the same between the two drivers.
 
@@ -69,7 +69,7 @@ For the 8 bits mode use the following snippet:
 ```c
 // add these includes
 #include <hal/pci.h>
-#include <drivers/EcranBochs.h>
+#include <drivers/BochsScreen.h>
 
 #include <sextant/sprite.h>
 
@@ -107,7 +107,7 @@ Sprites work in every format with `plot_sprite()`, as long as their pixels use t
 ```c
 #include <hal/multiboot.h>
 #include <hal/pci.h>
-#include <drivers/EcranBochs.h>
+#include <drivers/BochsScreen.h>
 
 #include <sextant/sprite.h>
 

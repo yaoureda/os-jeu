@@ -8,7 +8,7 @@
 #ifndef PROD_H_
 #define PROD_H_
 
-#include <sextant/Activite/Threads.h>
+#include <sextant/Activity/Threads.h>
 #include <sextant/Synchronisation/Semaphore/Semaphore.h>
 
 

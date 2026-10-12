@@ -28,7 +28,7 @@
 #include <sextant/types.h>
 #include <sextant/list.h>
 #include <interruption/irq.h>
-#include <memoire/memoire.h>
+#include <memory/memory.h>
 
 /**
  * Number of nanoseconds in 1 second

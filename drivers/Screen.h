@@ -2,7 +2,7 @@
 #define SEXTANT_RESSOURCES_VIA_MEM_TP3_ECRAN_MODE_TEXTE_H
 
 /**
- * @file Ecran.h
+ * @file Screen.h
  * @class Ecran
  * @brief Affichage à l'écran en couleur. Le caractère '\\n' est pris en charge. Si l'écran est plein, un défilement
  * vers le bas est provoqué lors de la crétion d'une nouvelle ligne.
@@ -18,7 +18,7 @@
 #define CLIGN_NON		0 // Clignotement
 
 #include <sextant/types.h>
-#include <hal/fonctionsES.h>
+#include <hal/ioports.h>
 
 /**
  * @struct caseEcran

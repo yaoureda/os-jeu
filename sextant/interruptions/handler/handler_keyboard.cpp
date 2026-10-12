@@ -1,5 +1,5 @@
 /*
- * handler_clavier.cpp
+ * handler_keyboard.cpp
  *
  *  Created on: 8 août 2008
  *      Author: jmenaud
@@ -7,8 +7,8 @@
 static int ControlKeys;
 static char leds;
 
-#include "handler_clavier.h"
-#include <hal/fonctionsES.h>
+#include "handler_keyboard.h"
+#include <hal/ioports.h>
 
 /* Variables modifiees par l'interruption clavier et lues par les threads :
    volatile oblige le compilateur a les relire en memoire a chaque acces */

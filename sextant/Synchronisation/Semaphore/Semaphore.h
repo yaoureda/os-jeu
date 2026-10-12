@@ -9,8 +9,8 @@
 #define SEMAPHORE_H_
 
 
-#include <sextant/ordonnancements/preemptif/sched.h>
-#include <sextant/ordonnancements/preemptif/thread.h>
+#include <sextant/scheduling/preemptive/sched.h>
+#include <sextant/scheduling/preemptive/thread.h>
 
 /*
 struct sem {

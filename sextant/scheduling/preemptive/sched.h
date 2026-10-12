@@ -37,7 +37,7 @@
  */
 
 #include <sextant/types.h>
-#include <sextant/ordonnancements/preemptif/thread.h>
+#include <sextant/scheduling/preemptive/thread.h>
 
 typedef unsigned char sched_priority_t;
 

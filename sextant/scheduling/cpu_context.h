@@ -29,8 +29,8 @@
 
 #include <sextant/types.h>
 #include <hal/segment.h>
-#include <drivers/Ecran.h>
-#include <sextant/memoire/memoire.h>
+#include <drivers/Screen.h>
+#include <sextant/memory/memory.h>
 
 /**
  * Opaque structure storing the CPU context of an inactive kernel or

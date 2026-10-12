@@ -1,5 +1,5 @@
 #include "exception.h"
-#include <drivers/PortSerie.h>
+#include <drivers/SerialPort.h>
 
 /* Tableau des wrappers, defini dans exception_wrappers.S */
 extern vaddr_t exception_wrapper_array[EXCEPT_NUM];

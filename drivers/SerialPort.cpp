@@ -1,11 +1,11 @@
 /*
- * PortSerie.cpp
+ * SerialPort.cpp
  *
  *  Created on: 4 août 2008
  *      Author: jmenaud
  */
 
-#include "PortSerie.h"
+#include "SerialPort.h"
 
 void PortSerie::ecrireCaractere(char c) {
     if (c == '\n')

@@ -1,5 +1,5 @@
 /*
- * handler_clavier.h
+ * handler_keyboard.h
  *
  *  Created on: 8 août 2008
  *      Author: jmenaud

@@ -8,7 +8,7 @@
 #ifndef CONS_H_
 #define CONS_H_
 
-#include <sextant/Activite/Threads.h>
+#include <sextant/Activity/Threads.h>
 #include <sextant/Synchronisation/Semaphore/Semaphore.h>
 
 

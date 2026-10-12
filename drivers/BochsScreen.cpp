@@ -1,8 +1,8 @@
-#include "EcranBochs.h"
+#include "BochsScreen.h"
 
-#include <hal/fonctionsES.h>
+#include <hal/ioports.h>
 #include <sextant/types.h>
-#include <drivers/PortSerie.h>
+#include <drivers/SerialPort.h>
 
 ui8_t* BochsVBE::VRAM;
 

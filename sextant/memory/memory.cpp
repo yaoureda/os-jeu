@@ -1,10 +1,10 @@
 /*
- * memoire.cpp
+ * memory.cpp
  *
  *  Created on: 27 août 2008
  *      Author: jmenaud
  */
-#include "memoire.h"
+#include "memory.h"
 
 void *debut;
 int taille;

@@ -1,10 +1,10 @@
 #ifndef CLAVIER_H
 #define CLAVIER_H
 
-#include "../drivers/Ecran.h"
-#include "../hal/fonctionsES.h"
+#include "../drivers/Screen.h"
+#include "../hal/ioports.h"
 /**
- * @file Clavier.h
+ * @file Keyboard.h
  * @class Clavier
  * @brief Permet la récupération des caractères saisis au clavier.
  */

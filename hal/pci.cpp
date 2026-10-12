@@ -1,9 +1,9 @@
 #include "pci.h"
 
-#include <hal/fonctionsES.h>
-#include <drivers/EcranBochs.h>
+#include <hal/ioports.h>
+#include <drivers/BochsScreen.h>
 
-#include <drivers/Ecran.h>
+#include <drivers/Screen.h>
 Ecran e;
 
 /* hugely inspired from the PCI page of OS Dev WIKI

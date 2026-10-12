@@ -20,7 +20,7 @@
 #define _i8259_H_
 
 #include <sextant/types.h>
-#include <hal/fonctionsES.h>
+#include <hal/ioports.h>
 
 /**
  * @file i8254.h PC programmable timer

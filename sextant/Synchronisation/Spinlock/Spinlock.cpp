@@ -7,7 +7,7 @@
 
 #include "Spinlock.h"
 #include <sextant/interruptions/irq.h>
-#include <sextant/ordonnancements/preemptif/thread.h>
+#include <sextant/scheduling/preemptive/thread.h>
 
 /*
  * Sur un seul processeur, desactiver les interruptions (cli) suffit a

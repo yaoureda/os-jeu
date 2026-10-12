@@ -84,7 +84,7 @@ def build_palette_image(palette):
 
 
 # Formats RGB des pilotes : type C du pixel et conversion d'une couleur
-# (mêmes formules que Format::rgb() dans drivers/EcranBochs.h)
+# (mêmes formules que Format::rgb() dans drivers/BochsScreen.h)
 FORMATS_RGB = {
     'rgb555':   ('RGB555',   lambda r, g, b: (r >> 3) << 10 | (g >> 3) << 5 | (b >> 3)),
     'rgb565':   ('RGB565',   lambda r, g, b: (r >> 3) << 11 | (g >> 2) << 5 | (b >> 3)),
@@ -155,7 +155,7 @@ def png_to_c(path, external_palette=None,
         if external_palette:
             # couleurs de l'image ramenées à celles de la palette externe
             data = [pal[i] for i in data]
-        print("#include <drivers/EcranBochs.h>\n", file=sys.stdout)
+        print("#include <drivers/BochsScreen.h>\n", file=sys.stdout)
         print(f"#define {width_name}  {w}", file=sys.stdout)
         print(f"#define {height_name} {h}\n", file=sys.stdout)
         print(f"{type_c}::Pixel {array_name}[{width_name}*{height_name}] = {{", file=sys.stdout)

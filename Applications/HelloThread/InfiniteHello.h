@@ -8,7 +8,7 @@
 #ifndef INFINITEHELLO_H_
 #define INFINITEHELLO_H_
 
-#include <sextant/Activite/Threads.h>
+#include <sextant/Activity/Threads.h>
 #include <sextant/Synchronisation/Semaphore/Semaphore.h>
 
 class InfiniteHello : public Threads  {

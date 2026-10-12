@@ -1,4 +1,4 @@
-#include "Horloge.h"
+#include "Clock.h"
 
 /**
  * Variable déclarée dans le fichier tic.cpp servant à compter les tics de l'horloge.

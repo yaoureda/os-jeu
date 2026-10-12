@@ -20,7 +20,7 @@
 #define _i8259_H
 
 #include <sextant/types.h>
-#include <hal/fonctionsES.h>
+#include <hal/ioports.h>
 
 #define PIC_MASTER 0x20
 #define PIC_SLAVE  0xa0

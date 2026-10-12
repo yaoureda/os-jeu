@@ -1,21 +1,21 @@
 #include <hal/multiboot.h>
-#include <drivers/Ecran.h>
-#include <drivers/PortSerie.h>
+#include <drivers/Screen.h>
+#include <drivers/SerialPort.h>
 
 // TP2
 #include <sextant/interruptions/idt.h>
 #include <sextant/interruptions/irq.h>
 #include <sextant/interruptions/exception.h>
-#include <sextant/interruptions/handler/handler_tic.h>
-#include <sextant/interruptions/handler/handler_clavier.h>
+#include <sextant/interruptions/handler/handler_tick.h>
+#include <sextant/interruptions/handler/handler_keyboard.h>
 #include <drivers/timer.h>
-#include <drivers/Clavier.h>
+#include <drivers/Keyboard.h>
 // TP3
-#include <sextant/memoire/memoire.h>
+#include <sextant/memory/memory.h>
 
 // TP4
-#include <sextant/ordonnancements/cpu_context.h>
-#include <sextant/ordonnancements/preemptif/thread.h>
+#include <sextant/scheduling/cpu_context.h>
+#include <sextant/scheduling/preemptive/thread.h>
 #include <sextant/types.h>
 
 
@@ -23,7 +23,7 @@
 
 #include <hal/pci.h>
 #include <drivers/vga.h>
-#include <drivers/EcranBochs.h>
+#include <drivers/BochsScreen.h>
 
 #include <sextant/sprite.h>
 

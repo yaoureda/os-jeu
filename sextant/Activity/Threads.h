@@ -9,7 +9,7 @@
 #define THREAD_H_
 #define THREAD_STACK_SIZE 1024
 
-#include <sextant/ordonnancements/preemptif/thread.h>
+#include <sextant/scheduling/preemptive/thread.h>
 #include <sextant/types.h>
 
 class Threads {
