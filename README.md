@@ -1,8 +1,8 @@
 # VGA Integration
 
 In this zip file you will find two VGA drivers you can use for your project.
-The first one (`vga.c` and `vga.h`), will permit to switch to [VGA mode](https://en.wikipedia.org/wiki/Mode_13h) (320x200, 256 colors), set a palette and plot imported sprites.
-The second one, Bochs Driver, enables a more powerful [graphic backend](https://wiki.osdev.org/Bochs_VBE_Extensions) with configurable screen size and color depth (from 8 bits per pixel to 32). 8 bit depth use the same palette logic as the VGA driver, 15 bits and more give you access to direct RGB color.
+The first one (`drivers/vga.cpp` and `drivers/vga.h`), will permit to switch to [VGA mode](https://en.wikipedia.org/wiki/Mode_13h) (320x200, 256 colors), set a palette and plot imported sprites.
+The second one, the Bochs driver (`EcranBochs` class in `drivers/EcranBochs.cpp` and `drivers/EcranBochs.h`), enables a more powerful [graphic backend](https://wiki.osdev.org/Bochs_VBE_Extensions) with configurable screen size and color depth (from 8 bits per pixel to 32). 8 bit depth use the same palette logic as the VGA driver, 15 bits and more give you access to direct RGB color.
 
 If you plan to use 4 or 8 bits palettes the next sections are the same between the two drivers.
 
@@ -10,13 +10,13 @@ If you plan to use 4 or 8 bits palettes the next sections are the same between t
 
 Palette is the way to set custom colors in mode. For VGA each of the 256 colors can be set to a given 0-63 value (6 bits) for RGB, thus summing up to 262144 potential colors. Using the right palette is mandatory to draw faithfully a sprite. It can be changed at runtime.
 
-The example palette `palette_vga` in [sprite.cpp](support/vga/sprite.cpp) is provided ([atari-8-bit-family-gtia.pal](support/vga/atari-8-bit-family-gtia.pal) file) but of course you can change it.
+The example palette `palette_vga` in [sprite.cpp](sextant/sprite.cpp) is provided ([atari-8-bit-family-gtia.pal](support/vga/atari-8-bit-family-gtia.pal) file) but of course you can change it.
 
 ```bash
-python support/vga/palette.py atari-8-bit-family-gtia.pal
+python support/vga/palette.py support/vga/atari-8-bit-family-gtia.pal
 ```
 
-Then integrated the generated array in your code, and use the function 
+Then integrate the generated array in your code, and use the function `set_palette_vga()` (VGA driver) or the `set_palette()` method of `EcranBochs` (Bochs driver).
 
 ## Sprite array integration (with palette)
 
@@ -25,14 +25,14 @@ The [sprite.py](support/vga/sprite.py) script permits to generate the needed arr
 It is adviced to use a given palette (as each sprite will share it on the same screen). Origin colors will be quantized at best to 
 
 ```bash
-python support/vga/sprite.py file.png -p atari-8-bit-family-gtia.pal # if you are using this palette in your code
+python support/vga/sprite.py file.png -p support/vga/atari-8-bit-family-gtia.pal # if you are using this palette in your code
 ```
 
-Then, include the generated array in your code and use the `draw_sprite` with it.
+Then, include the generated array in your code and use `draw_sprite()` (VGA driver) or the `plot_sprite()` method of `EcranBochs` (Bochs driver) with it.
 
 ## Usage in code
 
-Include [vga.h](vga.h) and [sprite.h](sprite.h)
+Include [vga.h](drivers/vga.h) and [sprite.h](sextant/sprite.h)
 Copy the necessary arrays for palette and sprites.
 
 Use the following code (for instance on key pressed): 
@@ -51,7 +51,7 @@ For the Bochs diver use the following snippet:
 #include <hal/pci.h>
 #include <drivers/EcranBochs.h>
 
-#include "sprite.h"
+#include <sextant/sprite.h>
 
 extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
     // scan PCI bus to find VRAM address
@@ -80,7 +80,7 @@ extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
 
 The Bochs drivers allows you to have more than 256 colors and choose custom resolution for your screen.
 
-Here is a example that initializes the screen in 32 bits color depth and plays a simple animation using the `pain(x, y, r, g, b)` function.
+Here is a example that initializes the screen in 32 bits color depth and plays a simple animation using the `paint(x, y, r, g, b)` method.
 Note that you will need to write the logic to draw sprites yourself (but it's very similar to vga driver).
 
 ```c
@@ -88,7 +88,7 @@ Note that you will need to write the logic to draw sprites yourself (but it's ve
 #include <hal/pci.h>
 #include <drivers/EcranBochs.h>
 
-#include "sprite.h"
+#include <sextant/sprite.h>
 
 
 extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
@@ -116,7 +116,21 @@ extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
 
 ### "Transparent" color
 
-It is assumed in `draw_sprite` that the transparent color (not drawed) is the 255. You can change this at ease. Don't forget to take that into account in your sprites!
+It is assumed in `draw_sprite` (VGA driver) that the transparent color (not drawn) is 255, and in `EcranBochs::plot_sprite` (Bochs driver) that it is 0. You can change this at ease. Don't forget to take that into account in your sprites!
+
+## Kernel panics
+
+If the CPU raises an exception (division by zero, invalid opcode, page fault, general protection fault...), the kernel no longer reboots: it sends a kernel panic report on the serial port (COM1) and stops. The serial port is used because it stays readable when the screen is in a VGA or Bochs graphics mode.
+
+The report gives the name of the exception, the faulting instruction address (EIP) and the registers. To find the faulting line, use `list *0x...` with the EIP value in `gdb`, or `addr2line -e build/boot/sextant.elf 0x...`.
+
+To read the serial port in QEMU:
+
+* with `make run_gui`, choose View > serial0 in the QEMU window (or press Ctrl+Alt+3);
+* with `make run` (curses), press Alt+3 (or Esc then 3) to switch to the serial console, and Alt+1 to go back;
+* or add `-serial stdio` (GUI) or `-serial file:serial.log` to the QEMU options in the Makefile.
+
+The `PortSerie` driver can also be used to print your own debug messages: `ecrireMot()`, `ecrireCaractere()`, `ecrireBase()` and `ecrireChiffre()` work like the `Ecran` methods `afficherMot()`, `afficherCaractere()`, `afficherBase()` and `afficherChiffre()`.
 
 ## Additional resources
 
