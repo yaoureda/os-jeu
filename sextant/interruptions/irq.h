@@ -35,8 +35,9 @@
 #define restore_flags(flags) \
   asm volatile("push %0; popfl"::"g"(flags):"memory")
 
+/* "memory" : le compilateur ne doit deplacer aucun acces memoire avant le cli */
 #define disable_IRQs(flags)    \
-  ({ save_flags(flags); asm("cli\n"); })
+  ({ save_flags(flags); asm volatile("cli" ::: "memory"); })
 #define restore_IRQs(flags)    \
   restore_flags(flags)
 

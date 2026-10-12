@@ -118,7 +118,7 @@ extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
 	timer.i8254_set_frequency(1000);
 	irq_set_routine(IRQ_TIMER, ticTac);
 
-	asm volatile("sti\n");//Autorise les interruptions
+	asm volatile("sti" ::: "memory");//Autorise les interruptions
 
 	irq_set_routine(IRQ_KEYBOARD, handler_clavier);
 
