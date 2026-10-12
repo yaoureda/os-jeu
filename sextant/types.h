@@ -108,9 +108,23 @@ typedef struct genaddr{
 /**
  * Couleurs pour l'écran.
  */
-enum Couleur {NOIR,GRIS_SOMBRE,VERT,VERT_LEGER,
-	ROUGE,ROUGE_LEGER,CYAN,CYAN_LEGER,BLEU,
-	BLEU_LEGER,MAGENTA,MAGENTA_LEGER,MARRON,
-	JAUNE,GRIS_LEGER,BLANC};
+enum Couleur {
+    NOIR,
+    BLEU,
+    VERT,
+    CYAN,
+    ROUGE,
+    MAGENTA,
+    MARRON,
+    GRIS_LEGER,
+    GRIS_SOMBRE,
+    BLEU_LEGER,
+    VERT_LEGER,
+    CYAN_LEGER,
+    ROUGE_LEGER,
+    MAGENTA_LEGER,
+    JAUNE,
+    BLANC
+};
 
 #endif

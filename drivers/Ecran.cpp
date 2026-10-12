@@ -4,77 +4,14 @@
 
 volatile caseEcran* Ecran::origine = (volatile caseEcran*)VIDEO;
 
-unsigned char Ecran::coderCouleur(Couleur c) {
-	unsigned char r;
-	switch(c){
-	case NOIR:
-		r = 0;
-		break;
-	case GRIS_SOMBRE:
-		r = 8;
-		break;
-	case BLEU:
-		r = 1;
-		break;
-	case BLEU_LEGER:
-		r = 9;
-		break;
-	case VERT:
-		r = 2;
-		break;
-	case VERT_LEGER:
-		r = 10;
-		break;
-	case CYAN:
-		r = 3;
-		break;
-	case CYAN_LEGER:
-		r = 11;
-		break;
-	case ROUGE:
-		r = 4;
-		break;
-	case ROUGE_LEGER:
-		r = 12;
-		break;
-	case MAGENTA:
-		r = 5;
-		break;
-	case MAGENTA_LEGER:
-		r = 13;
-		break;
-	case MARRON:
-		r = 6;
-		break;
-	case JAUNE:
-		r = 14;
-		break;
-	case GRIS_LEGER:
-		r = 7;
-		break;
-	case BLANC:
-		r = 15;
-		break;
-	}
-	return r;
-}
-
 unsigned char Ecran::coderAttribut(Couleur prPlan, Couleur arPlan,int clign) {
-	unsigned char paramClignotement ;
+	unsigned char paramClignotement = clign == CLIGN_OUI;
 
-	if (clign== CLIGN_OUI) paramClignotement=1; else paramClignotement=0;
-
-	unsigned char codePremierPlan = coderCouleur(prPlan);
-	unsigned char codeArrierePlan = coderCouleur(arPlan);
-	return ( codePremierPlan | (codeArrierePlan << 4) | (paramClignotement << 7));
+	return prPlan | (0x7 & arPlan << 4) | (paramClignotement << 7);
 }
 
 unsigned char Ecran::coderAttribut(Couleur prPlan, Couleur arPlan) {
-	unsigned char paramClignotement = 0 ;
-
-	unsigned char codePremierPlan = coderCouleur(prPlan);
-	unsigned char codeArrierePlan = coderCouleur(arPlan);
-	return ( codePremierPlan | (codeArrierePlan << 4) | (paramClignotement << 7));
+	return coderAttribut(prPlan, arPlan, 0);
 }
 
 // Les accesseurs
