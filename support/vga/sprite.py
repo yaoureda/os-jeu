@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-png_to_c_with_palette.py: Convert une image PNG en tableaux C pour VGA,
+sprite.py: Convert une image PNG en tableaux C pour VGA,
 avec quantization automatique pour les modes autres que 'P',
 et option de charger une palette externe JASC-PAL ou GIMP-GPL.
 
 Usage:
-    python3 png_to_c_with_palette.py [-p PALETTE_FILE] <image.png>
+    python3 sprite.py [-p PALETTE_FILE] <image.png>
 
 Génère :
   - #define SPRITE_WIDTH  <width>
@@ -104,7 +104,7 @@ def png_to_c(path, external_palette=None,
     data = list(im.getdata())
 
     # Génération du code C
-    print(f"// Généré par png_to_c_with_palette.py à partir de '{path}'", file=sys.stdout)
+    print(f"// Généré par sprite.py à partir de '{path}'", file=sys.stdout)
     print(f"#define {width_name}  {w}", file=sys.stdout)
     print(f"#define {height_name} {h}\n", file=sys.stdout)
 

@@ -38,7 +38,7 @@ def main(path):
     vga = [rgb_to_vga(r, g, b) for r, g, b in pal]
 
     # génération du code C
-    print("/* Généré par convert_palette.py */")
+    print("/* Généré par palette.py */")
     print("unsigned char palette_vga[256][3] = {")
     for r, g, b in vga:
         print(f"    {{{r}, {g}, {b}}},")
@@ -46,6 +46,6 @@ def main(path):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        print("Usage: convert_palette.py <palette.pal|.gpl|.act>")
+        print("Usage: palette.py <palette.pal|.gpl|.act>")
         sys.exit(1)
     main(sys.argv[1])
