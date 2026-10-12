@@ -129,10 +129,10 @@ void checkFunction(ui8_t bus, ui8_t device, ui8_t function) {
         ui16_t vendorID = getVendorID(bus, device, function);
         
         // we found our Bochs card, we save the buffer address to our driver
-        if (deviceID == EcranBochs::PCI_DEVICE && vendorID == EcranBochs::PCI_VENDOR) {
+        if (deviceID == BochsVBE::PCI_DEVICE && vendorID == BochsVBE::PCI_VENDOR) {
             ui32_t bar0 = pciConfigReadDoubleWord(bus, device, function, 0x10) & 0xFFFFFFF0;
             
-            EcranBochs::VRAM = (ui8_t*)bar0;
+            BochsVBE::VRAM = (ui8_t*)bar0;
             // save the BAR
         }
     }

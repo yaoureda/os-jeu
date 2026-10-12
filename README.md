@@ -2,7 +2,7 @@
 
 In this zip file you will find two VGA drivers you can use for your project.
 The first one (`drivers/vga.cpp` and `drivers/vga.h`), will permit to switch to [VGA mode](https://en.wikipedia.org/wiki/Mode_13h) (320x200, 256 colors), set a palette and plot imported sprites.
-The second one, the Bochs driver (`EcranBochs` class in `drivers/EcranBochs.cpp` and `drivers/EcranBochs.h`), enables a more powerful [graphic backend](https://wiki.osdev.org/Bochs_VBE_Extensions) with configurable screen size and color depth (from 8 bits per pixel to 32). 8 bit depth use the same palette logic as the VGA driver, 15 bits and more give you access to direct RGB color.
+The second one, the Bochs driver (`EcranBochs` class template in `drivers/EcranBochs.h`), enables a more powerful [graphic backend](https://wiki.osdev.org/Bochs_VBE_Extensions) with configurable screen size and color depth (from 8 bits per pixel to 32). 8 bit depth use the same palette logic as the VGA driver, 15 bits and more give you access to direct RGB color.
 
 If you plan to use 4 or 8 bits palettes the next sections are the same between the two drivers.
 
@@ -44,7 +44,25 @@ plot_square(50, 50, 25, 4); // plot a square of 25 width at 50,50 of color 4
 draw_sprite(sprite_door_data, 32, 32, 100,100); // draw the 32x32 sprite at 100,100
 ```
 
-For the Bochs diver use the following snippet:
+For the Bochs driver, the color depth is chosen at compile time with the pixel format given to the `EcranBochs` template:
+
+| Format | Depth | Color of a pixel (`Pixel` type) |
+|--------|-------|---------------------------------|
+| `Indexe8` | 8 bits | index in the palette (`ui8_t`) |
+| `RGB555` | 15 bits | `RGB555::rgb(r, g, b)` |
+| `RGB565` | 16 bits | `RGB565::rgb(r, g, b)` |
+| `RGB888` | 24 bits | `RGB888::rgb(r, g, b)` |
+| `XRGB8888` | 32 bits | `XRGB8888::rgb(r, g, b)` |
+
+The `r`, `g` and `b` components always go from 0 to 255. As the format is known at compile time, drawing functions have no test on the color depth and are much faster. Converting a color once with `rgb()` and reusing the `Pixel` is faster than passing `r, g, b` to each call.
+
+Some functions only exist for some formats: `set_palette()` and `plot_palette()` for `Indexe8`, and the variants taking `r, g, b` for the RGB formats. Using them with another format is a compilation error that explains the problem.
+
+`init()` returns `false` if the graphic mode cannot be used (`checkBus(0)` not called, size or depth refused by the card, not enough video memory); the reason is written on the serial port (see [Kernel panics](#kernel-panics) to read it).
+
+Drawing is done in a hidden page: call `swapBuffer()` after each frame to display it.
+
+For the 8 bits mode use the following snippet:
 
 ```c
 // add these includes
@@ -57,12 +75,13 @@ extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
     // scan PCI bus to find VRAM address
     checkBus(0);
 
-    EcranBochs vga(640, 400, VBE_MODE::_8);
+    EcranBochs<Indexe8> vga(640, 400);
 
-    vga.init();
+    if (!vga.init())
+        return; // the reason is written on the serial port
     vga.clear(0);
 
-    // only usefull in 4 or 8 bits modes
+    // only available in 8 bits mode
     vga.set_palette(palette_vga);
     vga.plot_palette(0, 0, 25);
 
@@ -81,7 +100,7 @@ extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
 The Bochs drivers allows you to have more than 256 colors and choose custom resolution for your screen.
 
 Here is a example that initializes the screen in 32 bits color depth and plays a simple animation using the `paint(x, y, r, g, b)` method.
-Note that you will need to write the logic to draw sprites yourself (but it's very similar to vga driver).
+Sprites work in every format with `plot_sprite()`, as long as their pixels use the `Pixel` type of the format (for instance `XRGB8888::Pixel` for 32 bits).
 
 ```c
 #include <hal/multiboot.h>
@@ -94,7 +113,7 @@ Note that you will need to write the logic to draw sprites yourself (but it's ve
 extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
 	// scan PCI bus to find VRAM address
 	checkBus(0);
-	EcranBochs vga(640, 400, VBE_MODE::_32);
+	EcranBochs<XRGB8888> vga(640, 400);
 
 	vga.init();
 	
@@ -109,6 +128,7 @@ extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
 					offset | (~y < 2 - x % 16));
 			}
 		}
+		vga.swapBuffer();
 		++offset;
 	}
 }
@@ -116,7 +136,7 @@ extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
 
 ### "Transparent" color
 
-It is assumed in `draw_sprite` (VGA driver) that the transparent color (not drawn) is 255, and in `EcranBochs::plot_sprite` (Bochs driver) that it is 0. You can change this at ease. Don't forget to take that into account in your sprites!
+It is assumed in `draw_sprite` (VGA driver) that the transparent color (not drawn) is 255, and in `EcranBochs::plot_sprite` (Bochs driver) that it is 0 by default (`Pixel()`), the last parameter of `plot_sprite` lets you choose another one. You can change this at ease. Don't forget to take that into account in your sprites!
 
 ## Kernel panics
 

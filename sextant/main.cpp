@@ -49,7 +49,7 @@ void demo_vga() {
 
 void demo_bochs_8() {
 	ui16_t WIDTH = 640, HEIGHT = 400;
-	EcranBochs vga(WIDTH, HEIGHT, VBE_MODE::_8);
+	EcranBochs<Indexe8> vga(WIDTH, HEIGHT);
 	const char SPEED = 2;
 	Clavier c;
 
@@ -86,7 +86,7 @@ void demo_bochs_8() {
 }
 
 void demo_bochs_32() {
-	EcranBochs vga(640, 400, VBE_MODE::_32);
+	EcranBochs<XRGB8888> vga(640, 400);
 
 	vga.init();
 	
@@ -101,6 +101,7 @@ void demo_bochs_32() {
 					offset | (~y < 2 - x % 16));
 			}
 		}
+		vga.swapBuffer();
 		++offset;
 	}
 }
