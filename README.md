@@ -20,12 +20,14 @@ Then integrate the generated array in your code, and use the function `set_palet
 
 ## Sprite array integration (with palette)
 
-Sprites are included as unsigned char arrays, of the size of the sprite (ex: 32x32). 
+Sprites are included as arrays of pixels, of the size of the sprite (ex: 32x32). 
 The [sprite.py](support/vga/sprite.py) script permits to generate the needed array (and potentially palette) from a PNG file (only). 
+Its `-f` option gives the pixel format of the driver you use: `indexe8` (default) for the VGA driver and `EcranBochs<Indexe8>` (an `unsigned char` array and a palette), or `rgb555`, `rgb565`, `rgb888` and `xrgb8888` for `EcranBochs<RGB555>`... (an array of the `Pixel` type of the format, no palette). 
 It is adviced to use a given palette (as each sprite will share it on the same screen). Origin colors will be quantized at best to 
 
 ```bash
 python support/vga/sprite.py file.png -p support/vga/atari-8-bit-family-gtia.pal # if you are using this palette in your code
+python support/vga/sprite.py -f xrgb8888 file.png # for EcranBochs<XRGB8888>
 ```
 
 Then, include the generated array in your code and use `draw_sprite()` (VGA driver) or the `plot_sprite()` method of `EcranBochs` (Bochs driver) with it.
@@ -136,7 +138,9 @@ extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
 
 ### "Transparent" color
 
-It is assumed in `draw_sprite` (VGA driver) that the transparent color (not drawn) is 255, and in `EcranBochs::plot_sprite` (Bochs driver) that it is 0 by default (`Pixel()`), the last parameter of `plot_sprite` lets you choose another one. You can change this at ease. Don't forget to take that into account in your sprites!
+Both drivers do not draw the pixels of value 0: index 0 in 8 bits, black in the RGB formats. For the Bochs driver, the last parameter of `plot_sprite` lets you choose another transparent value.
+
+`sprite.py` takes care of it: the transparent pixels of the PNG (alpha < 128) get the value 0, and the opaque pixels never do (index 0 of the palette is kept for transparency, and opaque black becomes a very dark blue in the RGB formats).
 
 ## Kernel panics
 

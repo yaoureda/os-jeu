@@ -109,7 +109,7 @@ void set_palette_vga(unsigned char palette_vga[256][3]) {
         outb(0x3C9, palette_vga[i][2]);
     }
 }
-// Draw a w×h sprite at (dstX, dstY), skipping color 255
+// Draw a w×h sprite at (dstX, dstY), skipping color 0 (transparent)
 void draw_sprite(const unsigned char* sprite,
                  int w, int h,
                  int dstX, int dstY)
