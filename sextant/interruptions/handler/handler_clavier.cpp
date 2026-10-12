@@ -1,7 +1,7 @@
 /*
  * handler_clavier.cpp
  *
- *  Created on: 8 ao�t 2008
+ *  Created on: 8 août 2008
  *      Author: jmenaud
  */
 static int ControlKeys;

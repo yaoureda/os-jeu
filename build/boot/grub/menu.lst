@@ -67,7 +67,7 @@ setkey parenright minus
 setkey less backquote
 setkey greater tilde
 #
-# "#" ==> la touche "£"
+# "#" ==> la touche "Â£"
 setkey numbersign braceright
 #
 # "|" ==> touche "mu" (et peut-etre "<"), identique a QWERTY

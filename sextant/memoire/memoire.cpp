@@ -1,7 +1,7 @@
 /*
  * memoire.cpp
  *
- *  Created on: 27 août 2008
+ *  Created on: 27 aoÃ»t 2008
  *      Author: jmenaud
  */
 #include "memoire.h"

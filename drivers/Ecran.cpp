@@ -1,6 +1,6 @@
 #include "Ecran.h"
 
-// Ici nous allons manipuler un tableau ecran dont on fixe l'origine au d�but de la zone m�moire video.
+// Ici nous allons manipuler un tableau ecran dont on fixe l'origine au début de la zone mémoire video.
 
 volatile caseEcran* Ecran::origine = (volatile caseEcran*)VIDEO;
 
@@ -40,10 +40,10 @@ void Ecran::avancerPositionCourrante(){
 	int c = getColonne();
 	int l = getLigne();
 	c=c+1;
-	if(c >=COLONNES){//hors de l'�cran, trop � droite
+	if(c >=COLONNES){//hors de l'écran, trop à droite
 		c = 0;
 		l++;
-		if(l>=LIGNES){//hors de l'�cran, trop bas
+		if(l>=LIGNES){//hors de l'écran, trop bas
 			defilement(1);
 			l--;
 		}
@@ -59,7 +59,7 @@ void Ecran::sautDeLigne(){
 	c=0;
 	l=l+1;
 
-	if(l>=LIGNES){//hors de l'�cran, trop bas
+	if(l>=LIGNES){//hors de l'écran, trop bas
 			defilement(1);
 			l--;
 		}
@@ -94,12 +94,12 @@ void Ecran::afficherCaractere(Couleur prPlan,Couleur arPlan,const char caractere
 	avancerPositionCourrante();
 }
 
-// Affiche un Caractere a la position donn�e en parametre (l,c)
+// Affiche un Caractere a la position donnée en parametre (l,c)
 
 void Ecran::afficherCaractere(int l,int c,Couleur prPlan,Couleur arPlan,const char caractere) {
 	unsigned char attribut = coderAttribut(prPlan, arPlan);
 
-	//Si en dehors de l'�cran, ne rien faire
+	//Si en dehors de l'écran, ne rien faire
 	if ((c >=COLONNES) || (l >= LIGNES)) return;
 
 	int position = l * COLONNES + c; // position lineaire relative
@@ -120,8 +120,8 @@ void Ecran::afficherMot(int l,int c,const char *mot,Couleur prPlan) {
 void Ecran::afficherMot(const char *mot,Couleur prPlan) {
 	int i=0;
 
-	while(mot[i]!='\0'){ // '\0' : caract�re de fin
-		if(mot[i] == '\n'){ // '\n' : passage � la ligne
+	while(mot[i]!='\0'){ // '\0' : caractère de fin
+		if(mot[i] == '\n'){ // '\n' : passage à la ligne
 			sautDeLigne();
 		}else
 			afficherCaractere(prPlan,arrierePlan, mot[i]);
@@ -141,7 +141,7 @@ void Ecran::afficherCurseur(){
 
 }
 
-// gere le d�filement de nline d'un coup. les nouvelles lignes ont pour fond la couler de fond courante
+// gere le défilement de nline d'un coup. les nouvelles lignes ont pour fond la couler de fond courante
 
 void Ecran::defilement(int nline) {
 	int i,j;
@@ -183,7 +183,7 @@ void Ecran::afficherChiffre(int l,int c, const int valeur){
 			 count=count+1;
 		 }
 
-		// ajout du signe si valeur est n�gative
+		// ajout du signe si valeur est négative
 		 if (valeur<0){
 			 chaine[count]='-';
 			 count=count+1;
@@ -193,7 +193,7 @@ void Ecran::afficherChiffre(int l,int c, const int valeur){
 			 resultat[j]=chaine[i];
 		 }
 
-		 // ajout du caract�re de fin de chaine */
+		 // ajout du caractère de fin de chaine */
 		 resultat[count]='\0';
 
 		afficherMot(l,c,resultat, BLANC);

@@ -1,7 +1,7 @@
 /*
  * PortSerie.h
  *
- *  Created on: 4 août 2008
+ *  Created on: 4 aoÃ»t 2008
  *      Author: jmenaud
  */
 
@@ -16,21 +16,21 @@ class PortSerie {
 public :
 
 	/**
-	 * Envoie un caractère sur le port série. Le caractère '\n' est
-	 * envoyé sous la forme "\r\n" pour être bien affiché par les terminaux.
+	 * Envoie un caractÃ¨re sur le port sÃ©rie. Le caractÃ¨re '\n' est
+	 * envoyÃ© sous la forme "\r\n" pour Ãªtre bien affichÃ© par les terminaux.
 	 */
 	void ecrireCaractere(char c);
 
 	void ecrireMot(const char*);
 
 	/**
-	 * Envoie un entier dans la base choisie (de 2 à 36, 10 par défaut),
+	 * Envoie un entier dans la base choisie (de 2 Ã  36, 10 par dÃ©faut),
 	 * comme Ecran::afficherBase.
 	 */
 	void ecrireBase(unsigned int entier,int base=10);
 
 	/**
-	 * Envoie un entier signé en décimal, comme Ecran::afficherChiffre.
+	 * Envoie un entier signÃ© en dÃ©cimal, comme Ecran::afficherChiffre.
 	 */
 	void ecrireChiffre(const int valeur);
 

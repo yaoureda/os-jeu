@@ -21,7 +21,7 @@
 /* Positive values of the error codes */
 #define SEXTANT_OK            				0   /* No error */
 #define SEXTANT_ERROR      					255 /* Internal fatal error */
-#define PAGINATION_USE 						1	/*1 : activation de la pagination, 0 : gestion basique de la mémoire */
+#define PAGINATION_USE 						1	/*1 : activation de la pagination, 0 : gestion basique de la mÃ©moire */
 /** Not a proper type, but highly useful with basic type
     manipulations */
 #define NULL 0
@@ -106,7 +106,7 @@ typedef struct genaddr{
 	ui32_t addr;
 }genaddr_t;
 /**
- * Couleurs pour l'écran.
+ * Couleurs pour l'Ã©cran.
  */
 enum Couleur {
     NOIR,

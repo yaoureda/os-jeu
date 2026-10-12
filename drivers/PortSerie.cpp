@@ -1,7 +1,7 @@
 /*
  * PortSerie.cpp
  *
- *  Created on: 4 août 2008
+ *  Created on: 4 aoÃ»t 2008
  *      Author: jmenaud
  */
 
@@ -10,7 +10,7 @@
 void PortSerie::ecrireCaractere(char c) {
     if (c == '\n')
 	ecrireCaractere('\r');
-    // Attend que le registre d'émission soit vide (bit 5 du Line Status Register)
+    // Attend que le registre d'Ã©mission soit vide (bit 5 du Line Status Register)
     while ((lireOctet(PORT_COM1 + 5) & 0x20) == 0);
     ecrireOctet(c, PORT_COM1);
 }
@@ -31,13 +31,13 @@ void PortSerie::ecrireBase(unsigned int entier,int base) {
     if (base < 2 || base > 36)
 	return;
 
-    // Chiffres calculés du poids faible au poids fort...
+    // Chiffres calculÃ©s du poids faible au poids fort...
     do {
 	buff[n++] = chiffres[entier % base];
 	entier /= base;
     } while (entier != 0);
 
-    // ... puis envoyés dans l'ordre inverse
+    // ... puis envoyÃ©s dans l'ordre inverse
     while (n > 0)
 	ecrireCaractere(buff[--n]);
 }
