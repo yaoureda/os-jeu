@@ -7,7 +7,7 @@ volatile caseEcran* Ecran::origine = (volatile caseEcran*)VIDEO;
 unsigned char Ecran::coderAttribut(Couleur prPlan, Couleur arPlan,int clign) {
 	unsigned char paramClignotement = clign == CLIGN_OUI;
 
-	return prPlan | (0x7 & arPlan << 4) | (paramClignotement << 7);
+	return prPlan | ((0x7 & arPlan) << 4) | (paramClignotement << 7);
 }
 
 unsigned char Ecran::coderAttribut(Couleur prPlan, Couleur arPlan) {
@@ -215,7 +215,7 @@ char int2char(unsigned int n, int base) {
 void Ecran::afficherBase(unsigned int entier,int base,Couleur prPlan) {
 	char buff[64], *cur = buff;
 
-	if (base <= 2 || base >= 30) {
+	if (base < 2 || base > 36) {
 		return;
 	}
 
@@ -223,7 +223,7 @@ void Ecran::afficherBase(unsigned int entier,int base,Couleur prPlan) {
 		afficherMot("0", prPlan);
 	}
 	else {
-		while (entier > base) {
+		while (entier >= (unsigned int)base) {
 			*cur = int2char(entier % base, base);
 			entier /= base;
 
