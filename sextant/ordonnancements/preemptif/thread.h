@@ -33,7 +33,7 @@
 //#include <sextant/ordonnancements/time.h>
 
 
-#define THREAD_KERNEL_STACK_SIZE (1024)
+#define THREAD_KERNEL_STACK_SIZE (8192)
 #define MAX_THREAD 10
 
 /* Forward declaration */
