@@ -11,7 +11,6 @@
 
 #include <sextant/ordonnancements/preemptif/sched.h>
 #include <sextant/ordonnancements/preemptif/thread.h>
-#include <sextant/Synchronisation/Spinlock/Spinlock.h>
 
 /*
 struct sem {
@@ -27,8 +26,6 @@ class Semaphore {
 	static int sem;
 	int sem_id;
 	int value;
-	static int lock;
-	Spinlock mySpinlock;
 
 //	Semaphore() {if (sem_id==0) for (int i=0;i<MAXSEM;i++) allsem[i].free=1; sem_id++;value=0;};
 //	Semaphore(int v) {if (sem_id==0) for (int i=0;i<MAXSEM;i++) allsem[i].free=1; sem_id++;value=v;};
