@@ -5,6 +5,7 @@
 // TP2
 #include <sextant/interruptions/idt.h>
 #include <sextant/interruptions/irq.h>
+#include <sextant/interruptions/exception.h>
 #include <sextant/interruptions/handler/handler_tic.h>
 #include <sextant/interruptions/handler/handler_clavier.h>
 #include <drivers/timer.h>
@@ -109,6 +110,7 @@ extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
 	Timer timer;
 
 	idt_setup();
+	exception_setup();
 	irq_setup();
 	//Initialisation de la frequence de l'horloge
 
