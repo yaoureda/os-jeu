@@ -12,8 +12,8 @@
 #include <sextant/Synchronisation/Semaphore/Semaphore.h>
 
 class Hello : public Threads  {
-	Ecran *e;
-	int monNum;
+	Screen *e;
+	int myNum;
 	Semaphore *sem1;
 	Semaphore *sem2;
 	char *str;
@@ -27,10 +27,10 @@ public :
 //	Hello(){};
 //	~Hello();
 	void init();
-	Hello(Ecran *,int);
-	Hello(Ecran *,int,Semaphore *);
-	Hello(Ecran *,int,Semaphore *,Semaphore *);
-	Hello(Ecran *,int,Semaphore *,Semaphore *,char *);
+	Hello(Screen *,int);
+	Hello(Screen *,int,Semaphore *);
+	Hello(Screen *,int,Semaphore *,Semaphore *);
+	Hello(Screen *,int,Semaphore *,Semaphore *,char *);
 
 	void run();
 

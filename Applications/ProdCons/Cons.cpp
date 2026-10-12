@@ -6,10 +6,10 @@
  */
 #include "Cons.h"
 
-Cons::Cons(Semaphore *sem,char *tab,Ecran *ec){
+Cons::Cons(Semaphore *sem,char *tab,Screen *ec){
 	sema=sem;
-	tableauProCons=tab;
-	ecran=ec;
+	prodConsArray=tab;
+	screen=ec;
 };
 void Cons::run(){
 	int i=0;
@@ -17,7 +17,7 @@ void Cons::run(){
 	// sema->P();
 	while (true) {
 		sema->P();
-		c=tableauProCons[i++];
-		ecran->afficherCaractere(10,(i-1),BLANC,NOIR,c);
+		c=prodConsArray[i++];
+		screen->printChar(10,(i-1),WHITE,BLACK,c);
 	}
 };

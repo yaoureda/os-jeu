@@ -14,11 +14,11 @@
 
 class Cons : public Threads {
 
-	char *tableauProCons;
+	char *prodConsArray;
 	Semaphore *sema;
-	Ecran *ecran;
+	Screen *screen;
 public:
-	Cons(Semaphore *sem,char *tab,Ecran *ec);
+	Cons(Semaphore *sem,char *tab,Screen *ec);
 	void run();
 };
 #endif /* CONS_H_ */

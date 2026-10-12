@@ -7,17 +7,17 @@
 
 #include "Prod.h"
 
-Prod::Prod(Semaphore *sem,char *tab,Ecran *ec){
+Prod::Prod(Semaphore *sem,char *tab,Screen *ec){
 	sema=sem;
-	tableauProCons=tab;
-	ecran=ec;
+	prodConsArray=tab;
+	screen=ec;
 };
 
 void Prod::run(){
 	int n=0;
 	for (int i=0;i<70;i++) {
-		tableauProCons[i]='$';
-		ecran->afficherCaractere(9,i,BLANC,NOIR,tableauProCons[i]);
+		prodConsArray[i]='$';
+		screen->printChar(9,i,WHITE,BLACK,prodConsArray[i]);
 		sema->V();
 	}
 };

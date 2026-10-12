@@ -1,32 +1,32 @@
 #include "Keyboard.h"
 
-extern volatile bool modifBuf;
+extern volatile bool bufModified;
 extern volatile char buf[256];
-extern volatile int posBuf;
+extern volatile int bufPos;
 extern volatile bool key_pressed[126];
 
-bool Clavier::testChar() {//Retourne vrai si un caractère a été saisi au clavier
-	return modifBuf;
+bool Keyboard::testChar() {//Retourne vrai si un caractère a été saisi au clavier
+	return bufModified;
 }
 
-char Clavier::getchar(){
-	while(!modifBuf);
-	modifBuf = false;
-	posBuf = 0;
+char Keyboard::getchar(){
+	while(!bufModified);
+	bufModified = false;
+	bufPos = 0;
 	return buf[0];
 }
 
-char* Clavier::getString(){
-	while(!modifBuf);
-	modifBuf = false;
-	posBuf = 0;
+char* Keyboard::getString(){
+	while(!bufModified);
+	bufModified = false;
+	bufPos = 0;
 	return (char*)buf;
 }
 
-void Clavier::set_leds(void) {
-	ecrireOctet(0x60, 0xED);
+void Keyboard::set_leds(void) {
+	writeByte(0x60, 0xED);
 }
 
-bool Clavier::is_pressed(ui8_t sc) {
+bool Keyboard::is_pressed(ui8_t sc) {
 	return key_pressed[sc];
 }

@@ -60,8 +60,8 @@ struct exception_frame
   ui32_t eax;
 
   /* Empiles par le wrapper */
-  ui32_t numero;
-  ui32_t code_erreur; /* 0 si l'exception n'a pas de code d'erreur */
+  ui32_t number;
+  ui32_t error_code; /* 0 si l'exception n'a pas de code d'erreur */
 
   /* Empiles par le CPU */
   ui32_t eip;

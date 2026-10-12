@@ -5,20 +5,20 @@
  */
 
 
-void ecrireOctet(unsigned char value, int port){
+void writeByte(unsigned char value, int port){
 	__asm__ volatile (
 			"outb %b0,%w1"
 			::"a" (value),"Nd" (port) : "memory"
 	);
 }
-void ecrireMot(ui16_t value,int port) {
+void writeWord(ui16_t value,int port) {
 	__asm__ volatile (
 			"outw %w0,%w1"
 			::"a" (value),"Nd" (port) : "memory"
 	);
 }
 
-void ecrireMotLong(ui32_t value, int port) {
+void writeDWord(ui32_t value, int port) {
 	__asm__ volatile (
 		"outl %k0,%w1"
 		::"a" (value),"Nd" (port) : "memory"
@@ -28,7 +28,7 @@ void ecrireMotLong(ui32_t value, int port) {
 /**
  * Fonction permettant de lire un octet à partir d'un port d'entrées/sorties
  */
-unsigned char lireOctet(int port){
+unsigned char readByte(int port){
 	unsigned char result;
 	__asm__ volatile (
 			"inb %w1,%b0"
@@ -39,7 +39,7 @@ unsigned char lireOctet(int port){
 	return result;
 }
 
-ui16_t lireMot(int port) {
+ui16_t readWord(int port) {
 	ui16_t result;
 	__asm__ volatile (
 			"inw %w1,%w0"
@@ -50,7 +50,7 @@ ui16_t lireMot(int port) {
 	return result;
 }
 
-ui32_t lireMotLong(int port) {
+ui32_t readDWord(int port) {
 	ui32_t result;
 	__asm__ volatile (
 			"inl %w1,%k0"

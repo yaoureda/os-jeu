@@ -7,17 +7,17 @@ et option de charger une palette externe JASC-PAL ou GIMP-GPL.
 Usage:
     python3 sprite.py [-f FORMAT] [-p PALETTE_FILE] <image.png>
 
-FORMAT (indexe8 par défaut) est le format de pixel du pilote utilisé :
-  - indexe8  : pilote VGA (draw_sprite) et EcranBochs<Indexe8>
-  - rgb555   : EcranBochs<RGB555>
-  - rgb565   : EcranBochs<RGB565>
-  - rgb888   : EcranBochs<RGB888>
-  - xrgb8888 : EcranBochs<XRGB8888>
+FORMAT (indexed8 par défaut) est le format de pixel du pilote utilisé :
+  - indexed8  : pilote VGA (draw_sprite) et BochsScreen<Indexed8>
+  - rgb555   : BochsScreen<RGB555>
+  - rgb565   : BochsScreen<RGB565>
+  - rgb888   : BochsScreen<RGB888>
+  - xrgb8888 : BochsScreen<XRGB8888>
 
 Génère :
   - #define SPRITE_WIDTH  <width>
   - #define SPRITE_HEIGHT <height>
-  - en indexe8 : unsigned char palette_vga[256][3] = {{...}};
+  - en indexed8 : unsigned char palette_vga[256][3] = {{...}};
                  unsigned char sprite_data[SPRITE_WIDTH*SPRITE_HEIGHT] = {{...}};
   - sinon      : <FORMAT>::Pixel sprite_data[SPRITE_WIDTH*SPRITE_HEIGHT] = {{...}};
 
@@ -109,7 +109,7 @@ def png_to_c(path, external_palette=None,
              width_name="SPRITE_WIDTH",
              height_name="SPRITE_HEIGHT",
              palette_name="palette_vga",
-             fmt="indexe8"):
+             fmt="indexed8"):
     im = Image.open(path)
     # Pixels transparents (alpha < 128), mémorisés avant la quantization
     rgba = im.convert('RGBA')
@@ -129,7 +129,7 @@ def png_to_c(path, external_palette=None,
         # Quantize l'image sur cette palette
         pal_img = build_palette_image(pal)
         im = im.convert('RGB').quantize(palette=pal_img)
-    elif fmt == 'indexe8':
+    elif fmt == 'indexed8':
         # Quantize en 255 couleurs automatiques : l'indice 0 reste réservé à la transparence
         print(f"[i] Mode actuel: {im.mode}. Conversion en 255 couleurs indexées via quantize...", file=sys.stderr)
         im = im.convert('RGB').quantize(colors=255)
@@ -144,13 +144,13 @@ def png_to_c(path, external_palette=None,
     # Dimensions et données pixels
     w, h = im.size
     data = pixels(im)
-    if fmt == 'indexe8' and not external_palette:
+    if fmt == 'indexed8' and not external_palette:
         data = [p + 1 for p in data]  # indices décalés : 0 = transparence
 
     # Génération du code C
     print(f"// Généré par sprite.py à partir de '{path}' (format {fmt})", file=sys.stdout)
 
-    if fmt != 'indexe8':
+    if fmt != 'indexed8':
         type_c = FORMATS_RGB[fmt][0]
         if external_palette:
             # couleurs de l'image ramenées à celles de la palette externe
@@ -173,8 +173,8 @@ def png_to_c(path, external_palette=None,
         # l'indice 0 est la transparence : les pixels opaques qui tombent sur 0
         # prennent la couleur la plus proche parmi les autres entrées
         r0, g0, b0 = pal[0]
-        proche = min(range(1, 256), key=lambda i: (pal[i][0]-r0)**2 + (pal[i][1]-g0)**2 + (pal[i][2]-b0)**2)
-        data = [proche if p == 0 else p for p in data]
+        closest = min(range(1, 256), key=lambda i: (pal[i][0]-r0)**2 + (pal[i][1]-g0)**2 + (pal[i][2]-b0)**2)
+        data = [closest if p == 0 else p for p in data]
     data = [0 if t else p for p, t in zip(data, transparent)]
 
     # Conversion en VGA 6-bit
@@ -199,9 +199,9 @@ def png_to_c(path, external_palette=None,
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Convert PNG to C arrays for the VGA and Bochs drivers, with optional external palette.")
-    parser.add_argument('-f', '--format', default='indexe8', choices=['indexe8'] + list(FORMATS_RGB),
-                        help="Format de pixel : indexe8 (pilote VGA et EcranBochs<Indexe8>, par défaut), "
-                             "rgb555, rgb565, rgb888 ou xrgb8888 (EcranBochs<RGB555>...)")
+    parser.add_argument('-f', '--format', default='indexed8', choices=['indexed8'] + list(FORMATS_RGB),
+                        help="Format de pixel : indexed8 (pilote VGA et BochsScreen<Indexed8>, par défaut), "
+                             "rgb555, rgb565, rgb888 ou xrgb8888 (BochsScreen<RGB555>...)")
     parser.add_argument('-p', '--palette', help="Fichier de palette externe (.pal ou .gpl)")
     parser.add_argument('image', help="Chemin vers l'image PNG à convertir")
     args = parser.parse_args()

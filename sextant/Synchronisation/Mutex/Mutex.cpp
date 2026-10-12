@@ -10,19 +10,19 @@
 
 // Semaphore(1) dans le corps du constructeur creerait un objet temporaire :
 // la classe de base doit etre initialisee dans la liste d'initialisation
-Mutex::Mutex() : Semaphore(1), lActivite(NULL_THREAD) {
+Mutex::Mutex() : Semaphore(1), owner(NULL_THREAD) {
 };
 
 void Mutex::lock(){
 	P();
 	// proprietaire enregistre une fois le mutex obtenu (sinon un thread
 	// en attente ecraserait le proprietaire actuel)
-	lActivite = thread_get_current();
+	owner = thread_get_current();
 };
 
 sextant_ret_t Mutex::unlock(){
-	if (lActivite == thread_get_current()) {
-		lActivite = NULL_THREAD;
+	if (owner == thread_get_current()) {
+		owner = NULL_THREAD;
 		V();
 		return SEXTANT_OK;
 	}

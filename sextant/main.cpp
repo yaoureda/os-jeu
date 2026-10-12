@@ -49,9 +49,9 @@ void demo_vga() {
 
 void demo_bochs_8() {
 	ui16_t WIDTH = 640, HEIGHT = 400;
-	EcranBochs<Indexe8> vga(WIDTH, HEIGHT);
+	BochsScreen<Indexed8> vga(WIDTH, HEIGHT);
 	const char SPEED = 2;
-	Clavier c;
+	Keyboard c;
 
     vga.init();
     vga.clear(0);
@@ -86,7 +86,7 @@ void demo_bochs_8() {
 }
 
 void demo_bochs_32() {
-	EcranBochs<XRGB8888> vga(640, 400);
+	BochsScreen<XRGB8888> vga(640, 400);
 
 	vga.init();
 	
@@ -107,7 +107,7 @@ void demo_bochs_32() {
 }
 
 extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
-	Ecran ecran;
+	Screen screen;
 	Timer timer;
 
 	idt_setup();
@@ -116,18 +116,18 @@ extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
 	//Initialisation de la frequence de l'horloge
 
 	timer.i8254_set_frequency(1000);
-	irq_set_routine(IRQ_TIMER, ticTac);
+	irq_set_routine(IRQ_TIMER, tickTock);
 
 	asm volatile("sti" ::: "memory");//Autorise les interruptions
 
-	irq_set_routine(IRQ_KEYBOARD, handler_clavier);
+	irq_set_routine(IRQ_KEYBOARD, handler_keyboard);
 
 	multiboot_info_t* mbi;
 	mbi = (multiboot_info_t*)addr;
 
-	mem_setup(& __e_kernel,(mbi->mem_upper<<10) + (1<<20),&ecran);
+	mem_setup(& __e_kernel,(mbi->mem_upper<<10) + (1<<20),&screen);
 
-	ecran.effacerEcran(NOIR);
+	screen.clearScreen(BLACK);
 
 	thread_subsystem_setup(bootstrap_stack_bottom,bootstrap_stack_size);
 	sched_subsystem_setup();

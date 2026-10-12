@@ -12,9 +12,9 @@ static char leds;
 
 /* Variables modifiees par l'interruption clavier et lues par les threads :
    volatile oblige le compilateur a les relire en memoire a chaque acces */
-volatile int posBuf=0;
+volatile int bufPos=0;
 volatile char buf[256];
-volatile bool modifBuf=false;
+volatile bool bufModified=false;
 
 volatile bool key_pressed[126];
 
@@ -164,15 +164,15 @@ int writechar(int sc) {
 }
 
 void set_leds(void) {
-	ecrireOctet(0x60, 0xED);
+	writeByte(0x60, 0xED);
 }
 
 /* this is called by irq1 in irq.asm */
-void handler_clavier(int irq) {
-	int c = lireOctet(0x60);
+void handler_keyboard(int irq) {
+	int c = readByte(0x60);
 	int cc;
 	static int show_all = 0;
-	static int doit = 0;
+	static int toggle = 0;
 
 	if (c < 0x80) {
 		key_pressed[c] = true;
@@ -184,9 +184,9 @@ void handler_clavier(int irq) {
 	if(c == 1)/* 1 = ESC */
 		show_all = !show_all;
 	if(c == 60)/* 60 = F2 */
-		doit = !doit;
+		toggle = !toggle;
 	if(c == 67)/* 67 - F9 */
-		if(doit)
+		if(toggle)
 			if (show_all);
 	if (c == 58) {
 		leds = leds ^ CAPS;
@@ -228,21 +228,21 @@ void handler_clavier(int irq) {
 		case BS:
 			break;
 		case EN:
-			modifBuf = true;
-			buf[posBuf]='\n';
-			if(posBuf<255)
-				posBuf = posBuf + 1;
-			buf[posBuf]='\0';
+			bufModified = true;
+			buf[bufPos]='\n';
+			if(bufPos<255)
+				bufPos = bufPos + 1;
+			buf[bufPos]='\0';
 			break;
 		case TAB:
 			break;
 		case 0: break;
 		default:
-			modifBuf = true;
-			buf[posBuf]=cc;
-			if(posBuf<255)
-				posBuf = posBuf + 1;
-			buf[posBuf]='\0';
+			bufModified = true;
+			buf[bufPos]=cc;
+			if(bufPos<255)
+				bufPos = bufPos + 1;
+			buf[bufPos]='\0';
 			break;
 		}
 	}

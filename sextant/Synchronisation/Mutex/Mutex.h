@@ -12,7 +12,7 @@
 
 class Mutex : private Semaphore {
 
-struct thread *lActivite;
+struct thread *owner;
 
 public :
 	Mutex();

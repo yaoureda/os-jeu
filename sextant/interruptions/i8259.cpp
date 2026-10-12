@@ -23,27 +23,27 @@ sextant_ret_t i8259_setup()
 {
   /* Send ICW1: 8086 mode + NOT Single ctrl + call address
      interval=8 */
-  ecrireOctet(0x11, PIC_MASTER);
-  ecrireOctet(0x11, PIC_SLAVE);
+  writeByte(0x11, PIC_MASTER);
+  writeByte(0x11, PIC_SLAVE);
 
   /* Send ICW2: ctrl base address */
-  ecrireOctet(0x20, PIC_MASTER+1);
-  ecrireOctet(0x28, PIC_SLAVE+1);
+  writeByte(0x20, PIC_MASTER+1);
+  writeByte(0x28, PIC_SLAVE+1);
 
   /* Send ICW3 master: mask where slaves are connected */
-  ecrireOctet(0x4, PIC_MASTER+1);
+  writeByte(0x4, PIC_MASTER+1);
   /* Send ICW3 slave: index where the slave is connected on master */
-  ecrireOctet(0x2, PIC_SLAVE+1);
+  writeByte(0x2, PIC_SLAVE+1);
 
   /* Send ICW4: 8086 mode, fully nested, not buffered, no implicit EOI */
-  ecrireOctet(0x1, PIC_MASTER+1);
-  ecrireOctet(0x1, PIC_SLAVE+1);
+  writeByte(0x1, PIC_MASTER+1);
+  writeByte(0x1, PIC_SLAVE+1);
 
   /* Send OCW1:
    * Closing all IRQs : waiting for a correct handler The only IRQ
    * enabled is the cascade (that's why we use 0xFB for the master) */
-  ecrireOctet(0xFB, PIC_MASTER+1);
-  ecrireOctet(0xFF, PIC_SLAVE+1);
+  writeByte(0xFB, PIC_MASTER+1);
+  writeByte(0xFF, PIC_SLAVE+1);
 
   return SEXTANT_OK;
 }
@@ -53,10 +53,10 @@ sextant_ret_t i8259_enable_irq_line(int numirq)
 {
   if(numirq < 8)
     /*  irq on master PIC */
-    ecrireOctet((lireOctet(PIC_MASTER+1) & ~(1 << numirq)), PIC_MASTER+1);
+    writeByte((readByte(PIC_MASTER+1) & ~(1 << numirq)), PIC_MASTER+1);
   else
     /*  irq on slave PIC */
-    ecrireOctet((lireOctet(PIC_SLAVE+1) & ~(1 << (numirq-8))), PIC_SLAVE+1);
+    writeByte((readByte(PIC_SLAVE+1) & ~(1 << (numirq-8))), PIC_SLAVE+1);
   
   return SEXTANT_OK;
 }
@@ -66,10 +66,10 @@ sextant_ret_t i8259_disable_irq_line(int numirq)
 {
   if(numirq < 8)
     /*  irq on master PIC */
-    ecrireOctet((lireOctet(PIC_MASTER+1) | (1 << numirq)), PIC_MASTER+1);
+    writeByte((readByte(PIC_MASTER+1) | (1 << numirq)), PIC_MASTER+1);
   else
     /*  irq on slave PIC */
-    ecrireOctet((lireOctet(PIC_SLAVE+1) | (1 << (numirq-8))), PIC_SLAVE+1);
+    writeByte((readByte(PIC_SLAVE+1) | (1 << (numirq-8))), PIC_SLAVE+1);
 
   return SEXTANT_OK;
 }

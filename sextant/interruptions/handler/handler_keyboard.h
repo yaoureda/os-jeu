@@ -5,8 +5,8 @@
  *      Author: jmenaud
  */
 
-#ifndef HANDLER_CLAVIER_H_
-#define HANDLER_CLAVIER_H_
+#ifndef HANDLER_KEYBOARD_H_
+#define HANDLER_KEYBOARD_H_
 
 #define CAPS 4
 #define NUM 2
@@ -63,7 +63,7 @@
 #define K50 ','
 
 
-void handler_clavier(int irq);
+void handler_keyboard(int irq);
 
 
-#endif /* HANDLER_CLAVIER_H_ */
+#endif /* HANDLER_KEYBOARD_H_ */

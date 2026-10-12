@@ -2,85 +2,85 @@
 
 // Ici nous allons manipuler un tableau ecran dont on fixe l'origine au début de la zone mémoire video.
 
-volatile caseEcran* Ecran::origine = (volatile caseEcran*)VIDEO;
+volatile screenCell* Screen::origin = (volatile screenCell*)VIDEO;
 
-unsigned char Ecran::coderAttribut(Couleur prPlan, Couleur arPlan,int clign) {
-	unsigned char paramClignotement = clign == CLIGN_OUI;
+unsigned char Screen::encodeAttribute(Color fg, Color bg,int blink) {
+	unsigned char blinkFlag = blink == BLINK_ON;
 
-	return prPlan | ((0x7 & arPlan) << 4) | (paramClignotement << 7);
+	return fg | ((0x7 & bg) << 4) | (blinkFlag << 7);
 }
 
-unsigned char Ecran::coderAttribut(Couleur prPlan, Couleur arPlan) {
-	return coderAttribut(prPlan, arPlan, 0);
+unsigned char Screen::encodeAttribute(Color fg, Color bg) {
+	return encodeAttribute(fg, bg, 0);
 }
 
 // Les accesseurs
 
-int Ecran::getLigne(){
-	return ligne;
+int Screen::getRow(){
+	return row;
 }
 
-int Ecran::getColonne(){
-	return colonne;
+int Screen::getColumn(){
+	return column;
 }
 
-void Ecran::setLigne(int i){
-	 ligne=i;
+void Screen::setRow(int i){
+	 row=i;
 }
 
-void Ecran::setColonne(int i){
-	 colonne=i;
+void Screen::setColumn(int i){
+	 column=i;
 }
 
-int Ecran::positionCourrante(){
-	return getLigne() * COLONNES + getColonne();
+int Screen::currentPosition(){
+	return getRow() * COLUMNS + getColumn();
 }
 
-void Ecran::avancerPositionCourrante(){
-	int c = getColonne();
-	int l = getLigne();
+void Screen::advanceCurrentPosition(){
+	int c = getColumn();
+	int l = getRow();
 	c=c+1;
-	if(c >=COLONNES){//hors de l'écran, trop à droite
+	if(c >=COLUMNS){//hors de l'écran, trop à droite
 		c = 0;
 		l++;
-		if(l>=LIGNES){//hors de l'écran, trop bas
-			defilement(1);
+		if(l>=ROWS){//hors de l'écran, trop bas
+			scroll(1);
 			l--;
 		}
 	}
-	setColonne(c);
-	setLigne(l);
+	setColumn(c);
+	setRow(l);
 }
 
-void Ecran::sautDeLigne(){
-	int c = getColonne();
-	int l = getLigne();
+void Screen::newLine(){
+	int c = getColumn();
+	int l = getRow();
 
 	c=0;
 	l=l+1;
 
-	if(l>=LIGNES){//hors de l'écran, trop bas
-			defilement(1);
+	if(l>=ROWS){//hors de l'écran, trop bas
+			scroll(1);
 			l--;
 		}
-	setColonne(c);
-	setLigne(l);
+	setColumn(c);
+	setRow(l);
 }
 
 // Partie fonctionnelle
 
 
 
-// Efface l'ecran avec pour couleur de fond arPlan
+// Efface l'ecran avec pour couleur de fond bg
 
-void Ecran::effacerEcran(Couleur arPlan) {
-	arrierePlan = arPlan;
-	unsigned char attribut = coderAttribut(arrierePlan, arrierePlan);
-	for(int i = 0 ; i < LIGNES*COLONNES ; i++){
-		origine[i].caractere = 0;
-		origine[i].couleurs = attribut;
-		setLigne(0);
-		setColonne(0);
+void Screen::clearScreen(Color bg) {
+	background = bg;
+	unsigned char attribute = encodeAttribute(background, background);
+	for(int i = 0 ; i < ROWS*COLUMNS ; i++){
+		origin[i].character = 0;
+		origin[i].colors = attribute;
+		setRow(0);
+		setColumn(0);
 	}
 }
 
@@ -88,120 +88,120 @@ void Ecran::effacerEcran(Couleur arPlan) {
 
 
 
-void Ecran::afficherCaractere(Couleur prPlan,Couleur arPlan,const char caractere) {
+void Screen::printChar(Color fg,Color bg,const char character) {
 
-	afficherCaractere(getLigne(),getColonne(), prPlan, arPlan, caractere);
-	avancerPositionCourrante();
+	printChar(getRow(),getColumn(), fg, bg, character);
+	advanceCurrentPosition();
 }
 
 // Affiche un Caractere a la position donnée en parametre (l,c)
 
-void Ecran::afficherCaractere(int l,int c,Couleur prPlan,Couleur arPlan,const char caractere) {
-	unsigned char attribut = coderAttribut(prPlan, arPlan);
+void Screen::printChar(int l,int c,Color fg,Color bg,const char character) {
+	unsigned char attribute = encodeAttribute(fg, bg);
 
 	//Si en dehors de l'écran, ne rien faire
-	if ((c >=COLONNES) || (l >= LIGNES)) return;
+	if ((c >=COLUMNS) || (l >= ROWS)) return;
 
-	int position = l * COLONNES + c; // position lineaire relative
+	int position = l * COLUMNS + c; // position lineaire relative
 
-	origine[position].caractere = caractere;
-	origine[position].couleurs = attribut;
+	origin[position].character = character;
+	origin[position].colors = attribute;
 }
 
 // Affiche une chaine de caractere a la position courante
 
-void Ecran::afficherMot(int l,int c,const char *mot,Couleur prPlan) {
+void Screen::printString(int l,int c,const char *str,Color fg) {
 
-	setLigne(l);
-	setColonne(c);
-	afficherMot(mot,prPlan);
+	setRow(l);
+	setColumn(c);
+	printString(str,fg);
 }
 
-void Ecran::afficherMot(const char *mot,Couleur prPlan) {
+void Screen::printString(const char *str,Color fg) {
 	int i=0;
 
-	while(mot[i]!='\0'){ // '\0' : caractère de fin
-		if(mot[i] == '\n'){ // '\n' : passage à la ligne
-			sautDeLigne();
+	while(str[i]!='\0'){ // '\0' : caractère de fin
+		if(str[i] == '\n'){ // '\n' : passage à la ligne
+			newLine();
 		}else
-			afficherCaractere(prPlan,arrierePlan, mot[i]);
+			printChar(fg,background, str[i]);
 		i++;
 	}
-	//afficherCurseur();
+	//showCursor();
 }
 
 // Affiche le curseur (mais la postion courante ne change pas)
 
-void Ecran::afficherCurseur(){
-	int position = positionCourrante();
+void Screen::showCursor(){
+	int position = currentPosition();
 
-	unsigned char attribut = coderAttribut(BLANC, arrierePlan,CLIGN_OUI);
-	origine[position].caractere = CURSEUR;
-	origine[position].couleurs = attribut;
+	unsigned char attribute = encodeAttribute(WHITE, background,BLINK_ON);
+	origin[position].character = CURSOR;
+	origin[position].colors = attribute;
 
 }
 
 // gere le défilement de nline d'un coup. les nouvelles lignes ont pour fond la couler de fond courante
 
-void Ecran::defilement(int nline) {
+void Screen::scroll(int nline) {
 	int i,j;
 
-	for(i=0;i<LIGNES;i++)
-		for(j=0;j<COLONNES;j++)
-			if(i+nline<LIGNES) {
-				origine[(i*COLONNES)+j].caractere = origine[((i + nline)* COLONNES) + j].caractere;
-				origine[(i*COLONNES)+j].couleurs = origine[((i + nline)* COLONNES) + j].couleurs;
+	for(i=0;i<ROWS;i++)
+		for(j=0;j<COLUMNS;j++)
+			if(i+nline<ROWS) {
+				origin[(i*COLUMNS)+j].character = origin[((i + nline)* COLUMNS) + j].character;
+				origin[(i*COLUMNS)+j].colors = origin[((i + nline)* COLUMNS) + j].colors;
 			}
 			else {
-				origine[(i*COLONNES)+j].caractere = 0;
-				origine[(i*COLONNES)+j].couleurs = arrierePlan;
+				origin[(i*COLUMNS)+j].character = 0;
+				origin[(i*COLUMNS)+j].colors = background;
 			}
 }
 
 
-void Ecran::afficherChiffre(int l,int c, const int valeur){
+void Screen::printNumber(int l,int c, const int value){
 		static const char num[] = {'0','1','2','3','4','5','6','7','8','9'};
         int i,j;
-        char resultat[40];
-        char chaine[36];
-        int reste;
+        char result[40];
+        char digits[36];
+        int remainder;
         int count=0;
-        int quotient=valeur;
+        int quotient=value;
 
         if(quotient<0) quotient=-quotient;
 
-        chaine[0]='0';
+        digits[0]='0';
 
         if(quotient==0) count++;
 
 		while (quotient!=0){
-			 reste = quotient % 10 ;
+			 remainder = quotient % 10 ;
 			 // pour passer chiffre suivant
 			 quotient = (int) quotient/10;
 			 // conversion du chiffre en caractere
-			 chaine[count]=(char) num[reste];
+			 digits[count]=(char) num[remainder];
 			 count=count+1;
 		 }
 
 		// ajout du signe si valeur est négative
-		 if (valeur<0){
-			 chaine[count]='-';
+		 if (value<0){
+			 digits[count]='-';
 			 count=count+1;
 		 }
 
 		 for(i = 0, j=count-1 ; i< count ;i++, j--){
-			 resultat[j]=chaine[i];
+			 result[j]=digits[i];
 		 }
 
 		 // ajout du caractère de fin de chaine */
-		 resultat[count]='\0';
+		 result[count]='\0';
 
-		afficherMot(l,c,resultat, BLANC);
+		printString(l,c,result, WHITE);
 }
 
 
-void Ecran::afficherChiffre( const int valeur){
-	afficherChiffre(getLigne(),getColonne(), valeur);
+void Screen::printNumber( const int value){
+	printNumber(getRow(),getColumn(), value);
 
 }
 
@@ -212,28 +212,28 @@ char int2char(unsigned int n, int base) {
 	}
 }
 
-void Ecran::afficherBase(unsigned int entier,int base,Couleur prPlan) {
+void Screen::printBase(unsigned int value,int base,Color fg) {
 	char buff[64], *cur = buff;
 
 	if (base < 2 || base > 36) {
 		return;
 	}
 
-	if (entier == 0) {
-		afficherMot("0", prPlan);
+	if (value == 0) {
+		printString("0", fg);
 	}
 	else {
-		while (entier >= (unsigned int)base) {
-			*cur = int2char(entier % base, base);
-			entier /= base;
+		while (value >= (unsigned int)base) {
+			*cur = int2char(value % base, base);
+			value /= base;
 
 			cur++;
 		}
-		*cur = int2char(entier, base);
+		*cur = int2char(value, base);
 
 		while (cur >= buff) 
 		{
-			afficherCaractere(prPlan, arrierePlan, *cur);
+			printChar(fg, background, *cur);
 			cur--;
 		}
 	}

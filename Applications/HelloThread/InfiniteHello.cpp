@@ -11,17 +11,17 @@ void InfiniteHello::init(){
 //	e=ecr;
 }
 
-InfiniteHello::InfiniteHello(Ecran* ecr,int i){
+InfiniteHello::InfiniteHello(Screen* ecr,int i){
 	e=ecr;
-	monNum=i;
+	myNum=i;
 }
 
-InfiniteHello::InfiniteHello(Ecran* ecr,int i,Semaphore *sm1,Semaphore *sm2,char *chaine){
+InfiniteHello::InfiniteHello(Screen* ecr,int i,Semaphore *sm1,Semaphore *sm2,char *digits){
  	e=ecr;
- 	monNum=i;
+ 	myNum=i;
  	sem1=sm1;
  	sem2=sm2;
- 	str=chaine;
+ 	str=digits;
  }
 
 void InfiniteHello::run(){
@@ -30,16 +30,16 @@ void InfiniteHello::run(){
 	while(1) {
 	for ( ; *str != '\n' ; str++)
 	    {
-			e->afficherCaractere(BLANC,NOIR,*str);
+			e->printChar(WHITE,BLACK,*str);
 	}
 	str=temp;
 	}
 /*	for (int i=0;i<10;i++){
 		sem1->P();
-		e->afficherMot("Hello");
-		e->afficherChiffre(monNum);
-		e->afficherMot(" la sem : ");
-		e->afficherChiffre(sem1->Valeur());
+		e->printString("Hello");
+		e->printNumber(myNum);
+		e->printString(" la sem : ");
+		e->printNumber(sem1->getValue());
 		sem2->V();
 	}*/
 }

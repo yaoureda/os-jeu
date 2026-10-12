@@ -41,12 +41,12 @@
 
 typedef unsigned char sched_priority_t;
 
-struct uneStruct {
+struct readyEntry {
 	unsigned int free;
 	struct thread *thread;
 };
 
-struct uneStructWaiting {
+struct waitingEntry {
 	unsigned int free;
 	struct thread *thread;
 	unsigned int event;

@@ -8,7 +8,7 @@
 
 //Threads::Threads() {};
 
-	/*	maThread = create_kernel_thread(
+	/*	myThread = create_kernel_thread(
 				(kernel_thread_start_routine_t) Thread::start,
 				(void*) this);
 }

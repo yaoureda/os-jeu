@@ -12,8 +12,8 @@
 #include <sextant/Synchronisation/Semaphore/Semaphore.h>
 
 class InfiniteHello : public Threads  {
-	Ecran *e;
-	int monNum;
+	Screen *e;
+	int myNum;
 	Semaphore *sem1;
 	Semaphore *sem2;
 	char *str;
@@ -27,10 +27,10 @@ public :
 //	Hello(){};
 //	~Hello();
 	void init();
-	InfiniteHello(Ecran *,int);
-	InfiniteHello(Ecran *,int,Semaphore *);
-	InfiniteHello(Ecran *,int,Semaphore *,Semaphore *);
-	InfiniteHello(Ecran *,int,Semaphore *,Semaphore *,char *);
+	InfiniteHello(Screen *,int);
+	InfiniteHello(Screen *,int,Semaphore *);
+	InfiniteHello(Screen *,int,Semaphore *,Semaphore *);
+	InfiniteHello(Screen *,int,Semaphore *,Semaphore *,char *);
 
 	void run();
 

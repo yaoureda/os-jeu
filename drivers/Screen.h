@@ -1,9 +1,9 @@
-#ifndef SEXTANT_RESSOURCES_VIA_MEM_TP3_ECRAN_MODE_TEXTE_H
-#define SEXTANT_RESSOURCES_VIA_MEM_TP3_ECRAN_MODE_TEXTE_H
+#ifndef SEXTANT_SCREEN_H
+#define SEXTANT_SCREEN_H
 
 /**
  * @file Screen.h
- * @class Ecran
+ * @class Screen
  * @brief Affichage à l'écran en couleur. Le caractère '\\n' est pris en charge. Si l'écran est plein, un défilement
  * vers le bas est provoqué lors de la crétion d'une nouvelle ligne.
  */
@@ -11,22 +11,22 @@
 #define CRT_REG_INDEX 0x3d4
 #define CRT_REG_DATA  0x3d5
 #define VIDEO   	0xb8000
-#define LIGNES 		25 // 25 lignes maximun pour un écran
-#define COLONNES	80 // 80 colonnes maximun pour un écran
-#define CURSEUR		'>' // caractère pour le curseur
-#define CLIGN_OUI		1 // Clignotement
-#define CLIGN_NON		0 // Clignotement
+#define ROWS 		25 // 25 lignes maximun pour un écran
+#define COLUMNS	80 // 80 colonnes maximun pour un écran
+#define CURSOR		'>' // caractère pour le curseur
+#define BLINK_ON		1 // Clignotement
+#define BLINK_OFF		0 // Clignotement
 
 #include <sextant/types.h>
 #include <hal/ioports.h>
 
 /**
- * @struct caseEcran
+ * @struct screenCell
  * @brief Une case mémoire de la mémoire vidéo en mode texte.
  */
-struct caseEcran {
-	unsigned char caractere;
-	unsigned char couleurs;
+struct screenCell {
+	unsigned char character;
+	unsigned char colors;
 } __attribute__ ((packed));
 //__attribute__ ((packed)) : compile la structure en mémoire telle qu'elle est définie.
 
@@ -34,19 +34,19 @@ struct caseEcran {
 /**
  * Affiche le curseur à la position ('ligne','colonne').
  */
-class Ecran {
+class Screen {
 	/**
 	 * Couleur de l'arrière-plan.
 	 */
-	Couleur arrierePlan;
+	Color background;
 	/**
 	 * Ligne courante.
 	 */
-	int ligne;
+	int row;
 	/**
 	 * Colonne courante.
 	 */
-	int colonne;
+	int column;
 	/**
 	 * Adresse de la première case de la mémoire vidéo.
 	 *
@@ -55,65 +55,65 @@ class Ecran {
 	 * d'éviter la lecture ou l'écriture en mémoire en plaçant
 	 * des variables dans des registres).
 	 */
-	static volatile caseEcran* origine;
+	static volatile screenCell* origin;
 
-	int getLigne();
+	int getRow();
 
-	int getColonne();
+	int getColumn();
 
 
-	void setLigne(int);
+	void setRow(int);
 
-	void setColonne(int);
+	void setColumn(int);
 
-	int positionCourrante();
+	int currentPosition();
 
-	void avancerPositionCourrante();
+	void advanceCurrentPosition();
 
 	/***
 	 * Modifie la position courante de la sortie sur l'écran
 	 ***/
-	void modifierPosition(int,int);
+	void setPosition(int,int);
 	/*
 	 * Fonction de traduction : couleur -> code
 	 */
-	unsigned char coderCouleur(Couleur);
+	unsigned char encodeColor(Color);
 
 	/*
 	 * Fonction de traduction : clignotement + couleurs -> attribut
 	 */
-	unsigned char coderAttribut(Couleur, Couleur);
+	unsigned char encodeAttribute(Color, Color);
 
-	unsigned char coderAttribut(Couleur , Couleur ,int);
+	unsigned char encodeAttribute(Color , Color ,int);
 
 	/**
 	 * Affiche le curseur à la position ('ligne','colonne').
 	 */
-	void afficherCurseur();
+	void showCursor();
 	/**
 	 * Gère le défilement.
 	 * Lorsque le curseur sort de l'écran, le texte est décalé d'une ligne vers le haut,
 	 * libérant la dernière ligne.
 	 * Le curseur se positionne en bas à gauche.
 	 */
-	void defilement(int nline);
+	void scroll(int nline);
 public :
 
-	void sautDeLigne();
+	void newLine();
 
 
 	/**
 	 * Efface l'écran en le coloriant avec la couleur indiquée.
 	 */
-	void effacerEcran(Couleur arrierePlan);
+	void clearScreen(Color background);
 
 	/**
 	 * Ecrit un caractère sur l'écran (caractère) à la position donnée (l,c)
-	 * avec la couleur (prPlan) et l'attribut donné (arPlan).
+	 * avec la couleur (fg) et l'attribut donné (bg).
 	 */
-	void afficherCaractereSeul(int l,int c,Couleur prPlan,Couleur arPlan,const char caractere);
+	void printSingleChar(int l,int c,Color fg,Color bg,const char character);
 
-	void afficherCaractere(Couleur prPlan,Couleur arPlan,const char caractere);
+	void printChar(Color fg,Color bg,const char character);
 
 	/**
 	 * Ecrit sur l'écran le caractère à la position donnée  avec l'attribut donné.
@@ -121,23 +121,23 @@ public :
 	 * ni le défilement.
 	 * Corrige les erreurs de position.
 	 */
-	void afficherCaractere(int ligne, int colonne,Couleur premierPlan, Couleur arrierePlan,const char caractere);
+	void printChar(int row, int column,Color foreground, Color background,const char character);
 
 	/**
 	 * Affiche la chaîne de  caractères sur l'écran à la position courante
 	 * avec la couleur donnée.
 	 */
-	void afficherMot(const char *mot,Couleur premierPlan=BLANC);
-	void afficherMot(int l,int c,const char *mot,Couleur premierPlan=BLANC);
+	void printString(const char *str,Color foreground=WHITE);
+	void printString(int l,int c,const char *str,Color foreground=WHITE);
 
 	/**
-	 * Affiche un entier à la position courante de couleur prPlan (blanc par defaut)
+	 * Affiche un entier à la position courante de couleur fg (blanc par defaut)
 	 * Dans la base choisie (maximum 16). Par défaut, l'entier est affiché dans la base décimale en blanc.
 	 */
-	void afficherBase(unsigned int entier,int base=10,Couleur prPlan=BLANC);
+	void printBase(unsigned int value,int base=10,Color fg=WHITE);
 
-	void afficherChiffre( const int valeur);
-	void afficherChiffre(int l,int c, const int valeur);
+	void printNumber( const int value);
+	void printNumber(int l,int c, const int value);
 
 };
 #endif

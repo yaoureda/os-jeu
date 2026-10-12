@@ -5,7 +5,7 @@
 extern vaddr_t exception_wrapper_array[EXCEPT_NUM];
 
 /* Nom et explication de chaque exception */
-static const char *noms_exceptions[EXCEPT_NUM] = {
+static const char *exception_names[EXCEPT_NUM] = {
 	"Division par zero (#DE)",
 	"Debug (#DB)",
 	"Interruption non masquable (NMI)",
@@ -35,7 +35,7 @@ static const char *noms_exceptions[EXCEPT_NUM] = {
 	"Reservee"
 };
 
-static const char *explications_exceptions[EXCEPT_NUM] = {
+static const char *exception_explanations[EXCEPT_NUM] = {
 	"Une instruction DIV ou IDIV a divise par zero (ou le resultat ne tient pas).",
 	"Exception de debogage (pas a pas ou point d'arret materiel).",
 	"Interruption non masquable : erreur materielle grave.",
@@ -78,28 +78,28 @@ sextant_ret_t exception_setup(void) {
 }
 
 /* Envoie 'valeur' en hexadecimal sur 8 chiffres (complete par des zeros) */
-static void ecrireHex(PortSerie &serie, ui32_t valeur) {
-	serie.ecrireMot("0x");
-	for (int decalage = 28; decalage > 0 && (valeur >> decalage) == 0; decalage -= 4)
-		serie.ecrireCaractere('0');
-	serie.ecrireBase(valeur, 16);
+static void writeHex(SerialPort &serial, ui32_t value) {
+	serial.writeString("0x");
+	for (int shift = 28; shift > 0 && (value >> shift) == 0; shift -= 4)
+		serial.writeChar('0');
+	serial.writeBase(value, 16);
 }
 
-static void ecrireRegistre(PortSerie &serie, const char *nom, ui32_t valeur) {
-	serie.ecrireMot(nom);
-	serie.ecrireMot("=");
-	ecrireHex(serie, valeur);
-	serie.ecrireMot("   ");
+static void writeRegister(SerialPort &serial, const char *name, ui32_t value) {
+	serial.writeString(name);
+	serial.writeString("=");
+	writeHex(serial, value);
+	serial.writeString("   ");
 }
 
 /* Detail du code d'erreur pour les exceptions qui en ont un */
-static void ecrireDetailCodeErreur(PortSerie &serie, ui32_t numero, ui32_t code) {
-	switch (numero) {
+static void writeErrorCodeDetail(SerialPort &serial, ui32_t number, ui32_t code) {
+	switch (number) {
 	case EXCEPT_PAGE_FAULT:
-		serie.ecrireMot((code & 0x1) ? "  Page presente, acces interdit"
+		serial.writeString((code & 0x1) ? "  Page presente, acces interdit"
 		                             : "  Page non presente");
-		serie.ecrireMot((code & 0x2) ? ", en ecriture" : ", en lecture");
-		serie.ecrireMot((code & 0x4) ? ", mode utilisateur" : ", mode noyau");
+		serial.writeString((code & 0x2) ? ", en ecriture" : ", en lecture");
+		serial.writeString((code & 0x4) ? ", mode utilisateur" : ", mode noyau");
 		break;
 
 	case EXCEPT_INVALID_TSS:
@@ -110,21 +110,21 @@ static void ecrireDetailCodeErreur(PortSerie &serie, ui32_t numero, ui32_t code)
 			break;
 		/* Code d'erreur de type "selecteur" (Intel vol 3, 6.13) */
 		if (code & 0x2) {
-			serie.ecrireMot("  Entree de l'IDT numero ");
-			serie.ecrireChiffre(code >> 3);
+			serial.writeString("  Entree de l'IDT numero ");
+			serial.writeNumber(code >> 3);
 			if ((code >> 3) >= IRQ_BASE && (code >> 3) <= IRQ_MAX)
-				serie.ecrireMot(" (IRQ sans handler)");
+				serial.writeString(" (IRQ sans handler)");
 		} else {
-			serie.ecrireMot((code & 0x4) ? "  Selecteur LDT " : "  Selecteur GDT ");
-			ecrireHex(serie, code & 0xFFF8);
+			serial.writeString((code & 0x4) ? "  Selecteur LDT " : "  Selecteur GDT ");
+			writeHex(serial, code & 0xFFF8);
 		}
 		break;
 	}
 }
 
 extern "C" void exception_handler(struct exception_frame *frame) {
-	PortSerie serie;
-	ui32_t numero = frame->numero;
+	SerialPort serial;
+	ui32_t number = frame->number;
 	/* Meme niveau de privilege : le CPU n'a empile ni SS ni ESP, la pile
 	   au moment de la faute commencait donc juste apres EFLAGS */
 	ui32_t esp = (ui32_t)(&frame->eflags + 1);
@@ -133,53 +133,53 @@ extern "C" void exception_handler(struct exception_frame *frame) {
 
 	/* Le rapport est envoye sur le port serie (COM1) : il reste lisible
 	   meme si le noyau est passe en mode graphique */
-	serie.ecrireMot("\n********************************************************************************\n");
-	serie.ecrireMot("                                 KERNEL PANIC\n");
-	serie.ecrireMot("********************************************************************************\n\n");
+	serial.writeString("\n********************************************************************************\n");
+	serial.writeString("                                 KERNEL PANIC\n");
+	serial.writeString("********************************************************************************\n\n");
 
-	serie.ecrireMot("  Exception ");
-	serie.ecrireChiffre(numero);
-	serie.ecrireMot(" : ");
-	serie.ecrireMot(numero < EXCEPT_NUM ? noms_exceptions[numero] : "Inconnue");
-	serie.ecrireMot("\n  ");
-	serie.ecrireMot(numero < EXCEPT_NUM ? explications_exceptions[numero] : "");
-	serie.ecrireMot("\n\n");
+	serial.writeString("  Exception ");
+	serial.writeNumber(number);
+	serial.writeString(" : ");
+	serial.writeString(number < EXCEPT_NUM ? exception_names[number] : "Inconnue");
+	serial.writeString("\n  ");
+	serial.writeString(number < EXCEPT_NUM ? exception_explanations[number] : "");
+	serial.writeString("\n\n");
 
-	serie.ecrireMot("  Code d'erreur : ");
-	ecrireHex(serie, frame->code_erreur);
-	ecrireDetailCodeErreur(serie, numero, frame->code_erreur);
-	serie.ecrireMot("\n");
+	serial.writeString("  Code d'erreur : ");
+	writeHex(serial, frame->error_code);
+	writeErrorCodeDetail(serial, number, frame->error_code);
+	serial.writeString("\n");
 
-	if (numero == EXCEPT_PAGE_FAULT) {
+	if (number == EXCEPT_PAGE_FAULT) {
 		ui32_t cr2;
 		asm volatile("movl %%cr2, %0" : "=r"(cr2));
-		serie.ecrireMot("  Adresse fautive (CR2) : ");
-		ecrireHex(serie, cr2);
-		serie.ecrireMot("\n");
+		serial.writeString("  Adresse fautive (CR2) : ");
+		writeHex(serial, cr2);
+		serial.writeString("\n");
 	}
 
-	serie.ecrireMot("\n  Instruction fautive : ");
-	ecrireHex(serie, frame->eip);
-	serie.ecrireMot("  (gdb : list *");
-	ecrireHex(serie, frame->eip);
-	serie.ecrireMot(")\n\n");
+	serial.writeString("\n  Instruction fautive : ");
+	writeHex(serial, frame->eip);
+	serial.writeString("  (gdb : list *");
+	writeHex(serial, frame->eip);
+	serial.writeString(")\n\n");
 
-	serie.ecrireMot("  Registres :\n    ");
-	ecrireRegistre(serie, "EAX", frame->eax);
-	ecrireRegistre(serie, "EBX", frame->ebx);
-	ecrireRegistre(serie, "ECX", frame->ecx);
-	ecrireRegistre(serie, "EDX", frame->edx);
-	serie.ecrireMot("\n    ");
-	ecrireRegistre(serie, "ESI", frame->esi);
-	ecrireRegistre(serie, "EDI", frame->edi);
-	ecrireRegistre(serie, "EBP", frame->ebp);
-	ecrireRegistre(serie, "ESP", esp);
-	serie.ecrireMot("\n    ");
-	ecrireRegistre(serie, "EIP", frame->eip);
-	ecrireRegistre(serie, " CS", frame->cs & 0xFFFF);
-	ecrireRegistre(serie, "EFL", frame->eflags);
+	serial.writeString("  Registres :\n    ");
+	writeRegister(serial, "EAX", frame->eax);
+	writeRegister(serial, "EBX", frame->ebx);
+	writeRegister(serial, "ECX", frame->ecx);
+	writeRegister(serial, "EDX", frame->edx);
+	serial.writeString("\n    ");
+	writeRegister(serial, "ESI", frame->esi);
+	writeRegister(serial, "EDI", frame->edi);
+	writeRegister(serial, "EBP", frame->ebp);
+	writeRegister(serial, "ESP", esp);
+	serial.writeString("\n    ");
+	writeRegister(serial, "EIP", frame->eip);
+	writeRegister(serial, " CS", frame->cs & 0xFFFF);
+	writeRegister(serial, "EFL", frame->eflags);
 
-	serie.ecrireMot("\n\n  Le systeme est arrete. Redemarrez la machine.\n");
+	serial.writeString("\n\n  Le systeme est arrete. Redemarrez la machine.\n");
 
 	/* Arret definitif du processeur */
 	while (true)

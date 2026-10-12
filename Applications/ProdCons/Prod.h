@@ -14,12 +14,12 @@
 
 class Prod : public Threads {
 int n;
-char *tableauProCons;
+char *prodConsArray;
 Semaphore *sema;
-Ecran *ecran;
+Screen *screen;
 
 public:
-	Prod(Semaphore *sem,char *tab,Ecran *ec);
+	Prod(Semaphore *sem,char *tab,Screen *ec);
 	void run();
 };
 #endif /* PROD_H_ */

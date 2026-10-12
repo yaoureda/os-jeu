@@ -32,8 +32,8 @@ int number_thread_ready;
 int current_pos;
 int number_thread_waiting;
 int wait_current_pos;
-struct uneStruct ready_thread[MAX_THREAD];
-struct uneStructWaiting waiting_thread[MAX_THREAD];
+struct readyEntry ready_thread[MAX_THREAD];
+struct waitingEntry waiting_thread[MAX_THREAD];
 
 
 sextant_ret_t sched_subsystem_setup() {
@@ -60,19 +60,19 @@ sextant_ret_t sched_subsystem_setup() {
  */
 static sextant_ret_t add_in_ready_queue(struct thread *thr,bool insert_at_tail){
 	int i;
-	int fin=0;
+	int end=0;
 
 	if (number_thread_ready<MAX_THREAD) {
 		/* Ok, thread is now really ready to be (re)started */
 		thr->state = THR_READY;
 		number_thread_ready++;
-		fin=0;
+		end=0;
 		i=0;
-		while (i<MAX_THREAD && fin==0) {
+		while (i<MAX_THREAD && end==0) {
 			if (ready_thread[i].free==1) {
 				ready_thread[i].free=0;
 				ready_thread[i].thread = thr;
-				fin=1;
+				end=1;
 			}
 			i++;
 		}
@@ -96,20 +96,20 @@ struct thread * pop_in_ready_queue(){
 
 static sextant_ret_t add_in_waiting_queue(struct thread *thr,bool insert_at_tail,int event){
 	int i;
-	int fin=0;
+	int end=0;
 
 	if (number_thread_waiting<MAX_THREAD) {
 		/* Ok, thread is now really ready to be (re)started */
 		thr->state = THR_WAITING;
 		number_thread_waiting++;
-		fin=0;
+		end=0;
 		i=0;
-		while (i<MAX_THREAD && fin==0) {
+		while (i<MAX_THREAD && end==0) {
 			if (waiting_thread[i].free==1) {
 				waiting_thread[i].free=0;
 				waiting_thread[i].thread = thr;
 				waiting_thread[i].event = event;
-				fin=1;
+				end=1;
 			}
 			i++;
 		}

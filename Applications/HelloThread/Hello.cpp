@@ -9,17 +9,17 @@
 void Hello::init(){
 }
 
- Hello::Hello(Ecran* ecr,int i){
+ Hello::Hello(Screen* ecr,int i){
 	e=ecr;
-	monNum=i;
+	myNum=i;
 }
 
- Hello::Hello(Ecran* ecr,int i,Semaphore *sm1,Semaphore *sm2,char *chaine){
+ Hello::Hello(Screen* ecr,int i,Semaphore *sm1,Semaphore *sm2,char *digits){
  	e=ecr;
- 	monNum=i;
+ 	myNum=i;
  	sem1=sm1;
  	sem2=sm2;
- 	str=chaine;
+ 	str=digits;
  }
 
 void Hello::run(){
@@ -28,7 +28,7 @@ void Hello::run(){
 	for ( ; *str != '\n' ; str++)
 	    {
 			sem2->P();
-			e->afficherCaractere(BLANC,NOIR,*str);
+			e->printChar(WHITE,BLACK,*str);
 			sem2->V();
 	}
 

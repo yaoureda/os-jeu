@@ -5,14 +5,14 @@
  *      Author: jmenaud
  */
 
-#ifndef MEMOIRE_H_
-#define MEMOIRE_H_
+#ifndef MEMORY_H_
+#define MEMORY_H_
 #include <drivers/Screen.h>
 
- void mem_setup(void * begin, int size,Ecran *ec);
+ void mem_setup(void * begin, int size,Screen *ec);
  void *getmem(size_t nbytes);
 
 
-void* operator new(size_t taille);
+void* operator new(size_t size);
 
-#endif /* MEMOIRE_H_ */
+#endif /* MEMORY_H_ */

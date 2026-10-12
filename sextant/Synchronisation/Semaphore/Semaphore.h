@@ -36,7 +36,7 @@ public:
 
 	void P();
 	void V();
-	int Valeur();
+	int getValue();
 
 };
 

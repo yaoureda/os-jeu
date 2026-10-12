@@ -5,34 +5,34 @@
  *      Author: jmenaud
  */
 
-#ifndef PORTSERIE_H_
-#define PORTSERIE_H_
+#ifndef SERIALPORT_H_
+#define SERIALPORT_H_
 
 #include <hal/ioports.h>
 
 #define PORT_COM1 0x3F8
 
-class PortSerie {
+class SerialPort {
 public :
 
 	/**
 	 * Envoie un caractère sur le port série. Le caractère '\n' est
 	 * envoyé sous la forme "\r\n" pour être bien affiché par les terminaux.
 	 */
-	void ecrireCaractere(char c);
+	void writeChar(char c);
 
-	void ecrireMot(const char*);
+	void writeString(const char*);
 
 	/**
 	 * Envoie un entier dans la base choisie (de 2 à 36, 10 par défaut),
-	 * comme Ecran::afficherBase.
+	 * comme Screen::printBase.
 	 */
-	void ecrireBase(unsigned int entier,int base=10);
+	void writeBase(unsigned int value,int base=10);
 
 	/**
-	 * Envoie un entier signé en décimal, comme Ecran::afficherChiffre.
+	 * Envoie un entier signé en décimal, comme Screen::printNumber.
 	 */
-	void ecrireChiffre(const int valeur);
+	void writeNumber(const int value);
 
 };
-#endif /* PORTSERIE_H_ */
+#endif /* SERIALPORT_H_ */

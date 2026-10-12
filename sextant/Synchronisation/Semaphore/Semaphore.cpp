@@ -27,7 +27,7 @@ void Semaphore::P(){
 	restore_IRQs(flags);
 };
 
-int Semaphore::Valeur(){
+int Semaphore::getValue(){
 	return value;
 }
 

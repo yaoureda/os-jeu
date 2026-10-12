@@ -1,5 +1,5 @@
-#ifndef HORLOGE_H
-#define HORLOGE_H
+#ifndef CLOCK_H
+#define CLOCK_H
 
 #include <drivers/Screen.h>
 #include <drivers/Keyboard.h>
@@ -8,11 +8,11 @@
 
 /**
  * @file Clock.h
- * @class Horloge
+ * @class Clock
  * @brief Une horloge comptant de 0 à 9 lors des interruptions du timer.
  */
-class Horloge {
-	Ecran *e;
+class Clock {
+	Screen *e;
 	Timer *t;
 public :
 	/**
@@ -20,8 +20,8 @@ public :
 	 * @param e écran pour l'affichage
 	 * @param c permet d'utiliser le clavier pour arrêter l'horloge.
 	 */
-	Horloge(Ecran* e,Timer* t);
-	void afficheHeure();
+	Clock(Screen* e,Timer* t);
+	void showTime();
 
 };
 

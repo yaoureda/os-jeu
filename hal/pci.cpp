@@ -4,7 +4,7 @@
 #include <drivers/BochsScreen.h>
 
 #include <drivers/Screen.h>
-Ecran e;
+Screen e;
 
 /* hugely inspired from the PCI page of OS Dev WIKI
 * https://wiki.osdev.org/PCI
@@ -22,9 +22,9 @@ ui32_t pciConfigReadDoubleWord(ui8_t bus, ui8_t slot, ui8_t func, ui8_t offset) 
   
     // Write out the address
     
-    ecrireMotLong(address, 0xCF8);
+    writeDWord(address, 0xCF8);
     // Read in the data
-    return lireMotLong(0xCFC);
+    return readDWord(0xCFC);
 }
 
 ui16_t pciConfigReadWord(ui8_t bus, ui8_t slot, ui8_t func, ui8_t offset) {
@@ -63,11 +63,11 @@ ui8_t getSecondaryBus(ui8_t bus, ui8_t device, ui8_t function) {
 void dumpRegisters(ui8_t bus, ui8_t device, ui8_t function) {
     for (ui8_t offset = 0; offset < 16; offset++) {
         ui16_t bottom = pciConfigReadWord(bus, device, function, offset * 4);
-        e.afficherMot("offset "); e.afficherBase(offset, 16);
-        e.afficherMot(" -> "); e.afficherBase(bottom, 16); 
-        e.afficherMot(", ");
+        e.printString("offset "); e.printBase(offset, 16);
+        e.printString(" -> "); e.printBase(bottom, 16); 
+        e.printString(", ");
         ui16_t top = pciConfigReadWord(bus, device, function, offset * 4 + 2);
-        e.afficherBase(top, 16); e.afficherMot("\n");
+        e.printBase(top, 16); e.printString("\n");
     }
 }
 
@@ -77,21 +77,21 @@ void checkDevice(ui8_t bus, ui8_t device) {
     ui16_t vendorID = getVendorID(bus, device, function);
     if (vendorID == 0xFFFF) return; // Device doesn't exist
 
-    e.afficherBase(bus, 16);
-    e.afficherMot(":");
-    e.afficherBase(device, 16);
-    e.afficherMot(" -> ");
-    e.afficherBase(vendorID, 16);
-    e.afficherMot(":");
-    e.afficherBase(getDeviceID(bus, device, function), 16);
-    e.afficherMot("\n");
+    e.printBase(bus, 16);
+    e.printString(":");
+    e.printBase(device, 16);
+    e.printString(" -> ");
+    e.printBase(vendorID, 16);
+    e.printString(":");
+    e.printBase(getDeviceID(bus, device, function), 16);
+    e.printString("\n");
     // dumpRegisters(bus, device, function);
 
     checkFunction(bus, device, function);
     ui8_t headerType = getHeaderType(bus, device, function);
     if( (headerType & 0x80) != 0) {
         // It's a multi-function device, so check remaining functions
-        e.afficherMot("found bridge");
+        e.printString("found bridge");
         for (function = 1; function < 8; function++) {
             if (getVendorID(bus, device, function) != 0xFFFF) {
                 checkFunction(bus, device, function);
@@ -103,9 +103,9 @@ void checkDevice(ui8_t bus, ui8_t device) {
 void checkBus(ui8_t bus) {
     ui8_t device;
 
-    e.afficherMot("checking bus: ");
-    e.afficherChiffre(bus);
-    e.afficherMot("\n");
+    e.printString("checking bus: ");
+    e.printNumber(bus);
+    e.printString("\n");
 
     for (device = 0; device < 32; device++) {
         checkDevice(bus, device);

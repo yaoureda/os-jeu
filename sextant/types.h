@@ -21,7 +21,7 @@
 /* Positive values of the error codes */
 #define SEXTANT_OK            				0   /* No error */
 #define SEXTANT_ERROR      					255 /* Internal fatal error */
-#define PAGINATION_USE 						1	/*1 : activation de la pagination, 0 : gestion basique de la mémoire */
+#define PAGING_USE 						1	/*1 : activation de la pagination, 0 : gestion basique de la mémoire */
 /** Not a proper type, but highly useful with basic type
     manipulations */
 #define NULL 0
@@ -108,23 +108,23 @@ typedef struct genaddr{
 /**
  * Couleurs pour l'écran.
  */
-enum Couleur {
-    NOIR,
-    BLEU,
-    VERT,
+enum Color {
+    BLACK,
+    BLUE,
+    GREEN,
     CYAN,
-    ROUGE,
+    RED,
     MAGENTA,
-    MARRON,
-    GRIS_LEGER,
-    GRIS_SOMBRE,
-    BLEU_LEGER,
-    VERT_LEGER,
-    CYAN_LEGER,
-    ROUGE_LEGER,
-    MAGENTA_LEGER,
-    JAUNE,
-    BLANC
+    BROWN,
+    LIGHT_GRAY,
+    DARK_GRAY,
+    LIGHT_BLUE,
+    LIGHT_GREEN,
+    LIGHT_CYAN,
+    LIGHT_RED,
+    LIGHT_MAGENTA,
+    YELLOW,
+    WHITE
 };
 
 #endif

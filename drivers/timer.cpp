@@ -19,7 +19,7 @@
 
 #include "timer.h"
 
-extern volatile int secondes;
+extern volatile int seconds;
 
 
 /**
@@ -60,18 +60,18 @@ sextant_ret_t Timer::i8254_set_frequency(unsigned int freq) {
   /* We want to configure timer0, we want to send both LSB+MSB to set
      timer0 freq (-> 0x30), and we configure timer0 in mode 2, ie as a
      rate generator (-> 0x4) ==> 0x34 */
-  ecrireOctet(0x34, I8254_CONTROL);
+  writeByte(0x34, I8254_CONTROL);
 
   /* Send LSB of counter first */
-  ecrireOctet((nb_tick & 0xFF), I8254_TIMER0);
+  writeByte((nb_tick & 0xFF), I8254_TIMER0);
 
   /* Send MSB of counter */
-  ecrireOctet((nb_tick >> 8) & 0xFF, I8254_TIMER0);
+  writeByte((nb_tick >> 8) & 0xFF, I8254_TIMER0);
 
   return SEXTANT_OK;
 }
 
-int Timer::getSecondes(){
-	return secondes;
+int Timer::getSeconds(){
+	return seconds;
 }
 

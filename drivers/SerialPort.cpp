@@ -7,24 +7,24 @@
 
 #include "SerialPort.h"
 
-void PortSerie::ecrireCaractere(char c) {
+void SerialPort::writeChar(char c) {
     if (c == '\n')
-	ecrireCaractere('\r');
+	writeChar('\r');
     // Attend que le registre d'émission soit vide (bit 5 du Line Status Register)
-    while ((lireOctet(PORT_COM1 + 5) & 0x20) == 0);
-    ecrireOctet(c, PORT_COM1);
+    while ((readByte(PORT_COM1 + 5) & 0x20) == 0);
+    writeByte(c, PORT_COM1);
 }
 
-void PortSerie::ecrireMot(const char *mot) {
+void SerialPort::writeString(const char *str) {
     int i = 0;
-    while(mot[i] != '\0'){
-	ecrireCaractere(mot[i]);
+    while(str[i] != '\0'){
+	writeChar(str[i]);
 	i++;
     }
 }
 
-void PortSerie::ecrireBase(unsigned int entier,int base) {
-    static const char chiffres[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+void SerialPort::writeBase(unsigned int value,int base) {
+    static const char digits[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     char buff[32];
     int n = 0;
 
@@ -33,20 +33,20 @@ void PortSerie::ecrireBase(unsigned int entier,int base) {
 
     // Chiffres calculés du poids faible au poids fort...
     do {
-	buff[n++] = chiffres[entier % base];
-	entier /= base;
-    } while (entier != 0);
+	buff[n++] = digits[value % base];
+	value /= base;
+    } while (value != 0);
 
     // ... puis envoyés dans l'ordre inverse
     while (n > 0)
-	ecrireCaractere(buff[--n]);
+	writeChar(buff[--n]);
 }
 
-void PortSerie::ecrireChiffre(const int valeur) {
-    if (valeur < 0) {
-	ecrireCaractere('-');
-	ecrireBase(-(unsigned int)valeur);
+void SerialPort::writeNumber(const int value) {
+    if (value < 0) {
+	writeChar('-');
+	writeBase(-(unsigned int)value);
     }
     else
-	ecrireBase(valeur);
+	writeBase(value);
 }

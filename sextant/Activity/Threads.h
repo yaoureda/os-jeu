@@ -13,7 +13,7 @@
 #include <sextant/types.h>
 
 class Threads {
-	struct thread *maThread;
+	struct thread *myThread;
 	int pid;
 
 protected:
@@ -29,8 +29,8 @@ protected:
 public :
 
 	void start(){
-		maThread = create_kernel_thread((kernel_thread_start_routine_t) Threads::startme, this);
-		pid = maThread->pid;
+		myThread = create_kernel_thread((kernel_thread_start_routine_t) Threads::startme, this);
+		pid = myThread->pid;
 	};
 
 	static void *startme(void *thread) {

@@ -1,11 +1,11 @@
-#ifndef CLAVIER_H
-#define CLAVIER_H
+#ifndef KEYBOARD_H
+#define KEYBOARD_H
 
 #include "../drivers/Screen.h"
 #include "../hal/ioports.h"
 /**
  * @file Keyboard.h
- * @class Clavier
+ * @class Keyboard
  * @brief Permet la récupération des caractères saisis au clavier.
  */
 
@@ -38,7 +38,7 @@ namespace QWERTY {
 	};
 }
 
-class Clavier {
+class Keyboard {
 public:
 	/***
 	 * Recupere le premier caractere tape.
