@@ -18,6 +18,7 @@
 
 
 #include "thread.h"
+#include <sextant/interruptions/handler/handler_tick.h>
 
 
 /**
@@ -66,6 +67,8 @@ void sched_clk(int intid) {
 	/* Pas de preemption si le thread courant n'est pas en cours
 	   d'execution : il attend dans next_thread_to_run() qu'un autre
 	   thread devienne pret */
+	tickTock(intid);
+
 	if (current_thread->state == THR_RUNNING)
 		thread_yield();
 }

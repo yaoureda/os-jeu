@@ -38,7 +38,9 @@ MV = mv -f
 KERNEL_OBJ   = sextant.elf
 
 OBJECTSNAMES= main multiboot ioports irq_wrappers exception_wrappers exception i8259 idt irq Screen Keyboard SerialPort timer random Clock handler_tick handler_keyboard memory cpu_context_switch cpu_context  \
-thread sched TestAndSet Mutex Spinlock Semaphore Hello Prod Cons Threads InfiniteHello pci vga BochsScreen sprite Sprites
+thread sched TestAndSet Mutex Spinlock Semaphore Hello Prod Cons Threads InfiniteHello pci vga BochsScreen sprite Sprites \
+Player Arena ThreadPlayer
+
 
 
 OBJECTS=$(patsubst %,build/all-o/%.o,$(OBJECTSNAMES))					  		
