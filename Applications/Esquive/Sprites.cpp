@@ -2,12 +2,12 @@
 
 
 /* Imports */
-#include <Applications/Esquive/Config.h>
+#include <Applications/Esquive/config.h>
 #include <Applications/Esquive/Sprites.h>
 
 
 /* Tableau de métadonnées du joueur 1*/
-unsigned char sprite_joueur1[TAILLE_JOUEUR * TAILLE_JOUEUR] = {
+unsigned char sprite_joueur1[PLAYER_SIZE * PLAYER_SIZE] = {
     // métadonnées générées dans joueur1.txt par sprite.py à partir des images
       0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
   0,   0,   0,   0,   0,   1,   2,   1,   1,   2,   0,   0,   0,   0,   0,   0,
@@ -30,7 +30,7 @@ unsigned char sprite_joueur1[TAILLE_JOUEUR * TAILLE_JOUEUR] = {
 
 
 /* Tableau de métadonnées du joueur 2*/
-unsigned char sprite_joueur2[TAILLE_JOUEUR * TAILLE_JOUEUR] = {
+unsigned char sprite_joueur2[PLAYER_SIZE * PLAYER_SIZE] = {
     // métadonnées générées dans joueur2.txt par sprite.py à partir des images
       0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
   0,   0,   0,   0,   1,   2,   1,   1,   2,   1,   2,   0,   0,   0,   0,   0,
@@ -52,7 +52,7 @@ unsigned char sprite_joueur2[TAILLE_JOUEUR * TAILLE_JOUEUR] = {
 
 
 /* Tableau de métadonnées de la balle */
-unsigned char sprite_balle[TAILLE_BALLE * TAILLE_BALLE] = {
+unsigned char sprite_balle[PLAYER_SIZE * PLAYER_SIZE] = {
     // métadonnées générées dans balle.txt par sprite.py à partir des images
       0,   0,   1,   2,   1,   1,   0,   0,   0,   1, 251, 235, 251,  14,   2,   0,
   1, 235, 251, 235,  47, 235, 251, 225,   2, 251, 235,  47, 235, 251, 235,  17,

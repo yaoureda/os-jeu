@@ -8,4 +8,8 @@
 #define BALL_SIZE    8
 #define PLAYER_PERIOD 10
 
+/* Constantes d'affichage */
+#define COULEUR_FOND   1      // couleur du fond 
+#define COULEUR_MUR    15     // couleur des murs 
+
 #endif
