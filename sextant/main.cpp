@@ -111,7 +111,7 @@ void demo_bochs_32() {
 }
 
 void demo_esquive() {
-    BochsScreen<Indexed8> vga(ARENA_WIDTH, ARENA_HEIGHT);
+    BochsScreen<Indexed8> vga(ARENE_L, ARENE_H);
     Keyboard keyboard;
     Arena arena;
 
@@ -144,8 +144,8 @@ void demo_esquive() {
 
         vga.clear(0);
 
-        vga.plot_square(x1, y1, PLAYER_SIZE, 4);
-        vga.plot_square(x2, y2, PLAYER_SIZE, 2);
+        vga.plot_square(x1, y1, TAILLE_JOUEUR, 4);
+        vga.plot_square(x2, y2, TAILLE_JOUEUR, 2);
 
         vga.swapBuffer();
 
