@@ -4,8 +4,6 @@
 #ifndef ESQUIVE_CONFIG_H
 #define ESQUIVE_CONFIG_H
 
-<<<<<<< HEAD
-
 /* Constantes partagées */
 #define ARENE_L        320    // largeur écran
 #define ARENE_H        200    // hauteur écran

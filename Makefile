@@ -27,7 +27,7 @@ LD_WindowsNT=ld
 
 # -O3 : optimisation du code genere, pour tous les systemes
 # -mno-mmx -mno-sse -mno-sse2 : le noyau n'active pas SSE, le compilateur ne doit pas en generer
-CPPFLAGS  = -gdwarf-2 -g3 -O3 -Wall -fno-builtin -fno-rtti -fno-exceptions -nostdinc -mno-mmx -mno-sse -mno-sse2 $($(COMPILATEUR_OPTION))
+CPPFLAGS  = -gdwarf-2 -g3 -O3 -Wall -fno-builtin -fno-rtti -fno-exceptions -fno-asynchronous-unwind-tables -nostdinc -mno-mmx -mno-sse -mno-sse2 $($(COMPILATEUR_OPTION))
 LDFLAGS = --warn-common -nostdlib $($(LIEUR_OPTION))
 
 PWD :=.
@@ -39,7 +39,7 @@ KERNEL_OBJ   = sextant.elf
 
 OBJECTSNAMES= main multiboot ioports irq_wrappers exception_wrappers exception i8259 idt irq Screen Keyboard SerialPort timer random Clock handler_tick handler_keyboard memory cpu_context_switch cpu_context  \
 thread sched TestAndSet Mutex Spinlock Semaphore Hello Prod Cons Threads InfiniteHello pci vga BochsScreen sprite Sprites \
-Player Arena ThreadPlayer ThreadDisplay
+Player Arena ThreadPlayer ThreadDisplay ThreadBall
 
 
 
@@ -98,5 +98,4 @@ show:
 	@echo "objects:$(OBJECTS)"
 	@echo "VPATHS:$(VPATH)"
 	@echo "compilateur:"$($(COMPILATEUR))" ; lieur:"$($(LIEUR))
- 
-	
+

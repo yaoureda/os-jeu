@@ -30,7 +30,7 @@
 #include <Applications/Esquive/Arena.h>
 #include <Applications/Esquive/ThreadPlayer.h>
 #include <Applications/Esquive/config.h>
-
+#include <Applications/Esquive/ThreadBall.h>
 #include <Applications/Esquive/ThreadDisplay.h>
 
 extern char __e_kernel,__b_kernel, __b_data, __e_data,  __b_stack, __e_load ;
@@ -111,6 +111,80 @@ void demo_bochs_32() {
 	}
 }
 
+void demo_balle(Screen *screen) {
+    SerialPort serial;
+    Arena arena;
+    ThreadBall balle(&arena);
+
+    balle.start();
+
+    int prevCol = -1;
+    int prevRow = -1;
+
+    while (true) {
+        arena.lock();
+        int bx = arena.getBallX();
+        int by = arena.getBallY();
+        bool fini = arena.isFinished();
+        arena.unlock();
+
+        int col = bx / 4;
+        int row = by / 8;
+
+        if (prevCol >= 0 && prevRow >= 0 && (prevCol != col || prevRow != r>
+            screen->printChar(prevRow, prevCol, WHITE, BLACK, ' ');
+
+        screen->printChar(row, col, YELLOW, BLACK, 'O');
+        prevCol = col;
+        prevRow = row;
+
+        serial.writeString("bx=");
+        serial.writeNumber(bx);
+        serial.writeString(" by=");
+        serial.writeNumber(by);
+        serial.writeString(" fini=");
+        serial.writeNumber(fini ? 1 : 0);
+        serial.writeChar('\n');
+
+        thread_yield();
+    }
+}
+void demo_collision() {
+    SerialPort serial;
+    Arena arena;
+    bool affiche = false;
+
+    arena.getPlayer(0)->init(ARENA_L / 2 - TAILLE_JOUEUR / 2, ARENA_H>
+
+    ThreadBall balle(&arena);
+    balle.start();
+
+    while (true) {
+        arena.lock();
+        int bx = arena.getBallX();
+        int by = arena.getBallY();
+        bool fini = arena.isFinished();
+        int gagnant = arena.getWinner();
+        arena.unlock();
+
+        if (!affiche) {
+            serial.writeString("bx=");
+            serial.writeNumber(bx);
+            serial.writeString(" by=");
+            serial.writeNumber(by);
+            serial.writeString(" fini=");
+            serial.writeNumber(fini ? 1 : 0);
+            serial.writeString(" gagnant=");
+            serial.writeNumber(gagnant);
+            serial.writeChar('\n');
+            if (fini)
+                affiche = true;
+        }
+
+        thread_yield();
+    }
+}
+
 void demo_esquive() {
     BochsScreen<Indexed8> vga(ARENE_L, ARENE_H);
     Keyboard keyboard;
@@ -175,3 +249,4 @@ extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
 	// demo_bochs_32();
 	demo_esquive();
 }
+
