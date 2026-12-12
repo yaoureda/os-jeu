@@ -30,13 +30,13 @@
 #include <Applications/Esquive/Arena.h>
 #include <Applications/Esquive/ThreadPlayer.h>
 #include <Applications/Esquive/config.h>
-
+#include <Applications/Esquive/ThreadBall.h>
 
 extern char __e_kernel,__b_kernel, __b_data, __e_data,  __b_stack, __e_load ;
 int i;
 
-extern vaddr_t bootstrap_stack_bottom; //Adresse de début de la pile d'exécution
-extern size_t bootstrap_stack_size;//Taille de la pile d'exécution
+extern vaddr_t bootstrap_stack_bottom; //Adresse de dbut de la pile d'excution
+extern size_t bootstrap_stack_size;//Taille de la pile d'excution
 
 void demo_vga() {
 	set_vga_mode13(); // set VGA mode
@@ -127,9 +127,12 @@ void demo_esquive() {
     ThreadPlayer j2(&arena, &keyboard, 1,
         AZERTY::K_O, AZERTY::K_L,
         AZERTY::K_K, AZERTY::K_M);
+    
+    ThreadBall balle(&arena);
 
     j1.start();
     j2.start();
+    balle.start();
 
     while (true) {
         arena.lock();
@@ -139,6 +142,11 @@ void demo_esquive() {
 
         int x2 = arena.getPlayer(1)->getX();
         int y2 = arena.getPlayer(1)->getY();
+   
+        int bx = arena.getBallX();
+	int by = arena.getBallY();
+
+	bool fini = arena.isFinished();
 
         arena.unlock();
 
@@ -147,7 +155,85 @@ void demo_esquive() {
         vga.plot_square(x1, y1, PLAYER_SIZE, 4);
         vga.plot_square(x2, y2, PLAYER_SIZE, 2);
 
+	if (!fini)
+	    vga.plot_square(bx, by, BALL_SIZE, 14);
+
         vga.swapBuffer();
+
+        thread_yield();
+    }
+}
+
+void demo_balle(Screen *screen) {
+    SerialPort serial;
+    Arena arena;
+    ThreadBall balle(&arena);
+
+    balle.start();
+
+    int prevCol = -1;
+    int prevRow = -1;
+
+    while (true) {
+        arena.lock();
+        int bx = arena.getBallX();
+        int by = arena.getBallY();
+        bool fini = arena.isFinished();
+        arena.unlock();
+
+        int col = bx / 4;
+        int row = by / 8;
+
+        if (prevCol >= 0 && prevRow >= 0 && (prevCol != col || prevRow != row))
+            screen->printChar(prevRow, prevCol, WHITE, BLACK, ' ');
+
+        screen->printChar(row, col, YELLOW, BLACK, 'O');
+        prevCol = col;
+        prevRow = row;
+
+        serial.writeString("bx=");
+        serial.writeNumber(bx);
+        serial.writeString(" by=");
+        serial.writeNumber(by);
+        serial.writeString(" fini=");
+        serial.writeNumber(fini ? 1 : 0);
+        serial.writeChar('\n');
+
+        thread_yield();
+    }
+}
+
+void demo_collision() {
+    SerialPort serial;
+    Arena arena;
+    bool affiche = false;
+
+    arena.getPlayer(0)->init(ARENA_WIDTH / 2 - PLAYER_SIZE / 2, ARENA_HEIGHT / 2 - PLAYER_SIZE / 2);
+
+    ThreadBall balle(&arena);
+    balle.start();
+
+    while (true) {
+        arena.lock();
+        int bx = arena.getBallX();
+        int by = arena.getBallY();
+        bool fini = arena.isFinished();
+        int gagnant = arena.getWinner();
+        arena.unlock();
+
+        if (!affiche) {
+            serial.writeString("bx=");
+            serial.writeNumber(bx);
+            serial.writeString(" by=");
+            serial.writeNumber(by);
+            serial.writeString(" fini=");
+            serial.writeNumber(fini ? 1 : 0);
+            serial.writeString(" gagnant=");
+            serial.writeNumber(gagnant);
+            serial.writeChar('\n');
+            if (fini)
+                affiche = true;
+        }
 
         thread_yield();
     }

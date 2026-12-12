@@ -20,6 +20,11 @@ ThreadBall::ThreadBall(Arena *a) {
     arena->setBallDirection(dx, dy);
 }
 
+bool ThreadBall::collision(int ax, int ay, int ta, int bx, int by, int tb) {
+    return (ax < bx + tb && ax + ta > bx &&
+            ay < by + tb && ay + ta > by);
+}
+
 void ThreadBall::run() {
     int lastTick = tickCount;
 
@@ -63,6 +68,17 @@ void ThreadBall::run() {
 
         arena->setBallPosition(nx, ny);
         arena->setBallDirection(dx, dy);
+
+        for (int j = 0; j < 2; j++) {
+            int px = arena->getPlayer(j)->getX();
+            int py = arena->getPlayer(j)->getY();
+
+            if (collision(nx, ny, BALL_SIZE, px, py, PLAYER_SIZE)) {
+                arena->endGame(1 - j);
+                arena->unlock();
+                return;
+            }
+        }
 
         arena->unlock();
     }

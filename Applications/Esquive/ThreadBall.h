@@ -8,6 +8,8 @@ class ThreadBall : public Threads {
 
     Arena *arena;
 
+    bool collision(int ax, int ay, int ta, int bx, int by, int tb);
+
 public:
     ThreadBall(Arena*);
 
