@@ -16,8 +16,13 @@ ThreadBall::ThreadBall(Arena *a) {
     if (random.nextBool())
         dy = -dy;
 
-    arena->setBallPosition(ARENA_WIDTH / 2 - BALL_SIZE / 2, ARENA_HEIGHT / 2 - BALL_SIZE / 2);
+    arena->setBallPosition(ARENE_H / 2 - TAILLE_BALLE / 2, ARENE_H / 2 - TAILLE_BALLE / 2);
     arena->setBallDirection(dx, dy);
+}
+
+bool ThreadBall::collision(int ax, int ay, int ta, int bx, int by, int tb) {
+    return (ax < bx + tb && ax + ta > bx &&
+            ay < by + tb && ay + ta > by);
 }
 
 void ThreadBall::run() {
@@ -25,7 +30,7 @@ void ThreadBall::run() {
 
     while (true) {
 
-        while (tickCount - lastTick < BALL_PERIOD)
+        while (tickCount - lastTick < PERIODE_BALLE)
             Yield();
 
         lastTick = tickCount;
@@ -42,27 +47,38 @@ void ThreadBall::run() {
         int dx = arena->getBallDX();
         int dy = arena->getBallDY();
 
-        int nx = bx + dx * BALL_STEP;
-        int ny = by + dy * BALL_STEP;
+        int nx = bx + dx * PAS_BALLE;
+        int ny = by + dy * PAS_BALLE;
 
-        if (nx <= WALL_SIZE) {
-            nx = WALL_SIZE;
+        if (nx <= MUR) {
+            nx = MUR;
             dx = -dx;
-        } else if (nx >= ARENA_WIDTH - WALL_SIZE - BALL_SIZE) {
-            nx = ARENA_WIDTH - WALL_SIZE - BALL_SIZE;
+        } else if (nx >= ARENE_L - MUR - TAILLE_BALLE) {
+            nx = ARENE_L - MUR - TAILLE_BALLE;
             dx = -dx;
         }
 
-        if (ny <= WALL_SIZE) {
-            ny = WALL_SIZE;
+        if (ny <= MUR) {
+            ny = MUR;
             dy = -dy;
-        } else if (ny >= ARENA_HEIGHT - WALL_SIZE - BALL_SIZE) {
-            ny = ARENA_HEIGHT - WALL_SIZE - BALL_SIZE;
+        } else if (ny >= ARENE_H - MUR - TAILLE_BALLE) {
+            ny = ARENE_H - MUR - TAILLE_BALLE;
             dy = -dy;
         }
 
         arena->setBallPosition(nx, ny);
         arena->setBallDirection(dx, dy);
+
+        for (int j = 0; j < 2; j++) {
+            int px = arena->getPlayer(j)->getX();
+            int py = arena->getPlayer(j)->getY();
+
+            if (collision(nx, ny, TAILLE_BALLE, px, py, TAILLE_JOUEUR)) {
+                arena->endGame(1 - j);
+                arena->unlock();
+                return;
+            }
+        }
 
         arena->unlock();
     }

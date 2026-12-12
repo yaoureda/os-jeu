@@ -30,7 +30,7 @@
 #include <Applications/Esquive/Arena.h>
 #include <Applications/Esquive/ThreadPlayer.h>
 #include <Applications/Esquive/config.h>
-
+#include <Applications/Esquive/ThreadBall.h>
 #include <Applications/Esquive/ThreadDisplay.h>
 
 extern char __e_kernel,__b_kernel, __b_data, __e_data,  __b_stack, __e_load ;
@@ -128,10 +128,12 @@ void demo_esquive() {
         AZERTY::K_O, AZERTY::K_L,
         AZERTY::K_K, AZERTY::K_M);
 	
+	ThreadBall balle(&arena);
 	ThreadDisplay display(&vga, &arena); 
-
+	
     j1.start();
     j2.start();
+	balle.start();
 	display.start();
 
 	while (true) thread_yield();    
@@ -175,3 +177,4 @@ extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
 	// demo_bochs_32();
 	demo_esquive();
 }
+
