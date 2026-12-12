@@ -128,13 +128,13 @@ void demo_esquive() {
         AZERTY::K_O, AZERTY::K_L,
         AZERTY::K_K, AZERTY::K_M);
 	
-	ThreadBall balle(&arena);
-	ThreadDisplay display(&vga, &arena); 
+		ThreadBall balle(&arena);
+		ThreadDisplay display(&vga, &arena); 
 	
     j1.start();
     j2.start();
-	balle.start();
-	display.start();
+		balle.start();
+		display.start();
 
 	while (true) thread_yield();    
 

@@ -16,7 +16,7 @@ ThreadBall::ThreadBall(Arena *a) {
     if (random.nextBool())
         dy = -dy;
 
-    arena->setBallPosition(ARENE_H / 2 - TAILLE_BALLE / 2, ARENE_H / 2 - TAILLE_BALLE / 2);
+    arena->setBallPosition(ARENE_L / 2 - TAILLE_BALLE / 2, ARENE_H / 2 - TAILLE_BALLE / 2);
     arena->setBallDirection(dx, dy);
 }
 
