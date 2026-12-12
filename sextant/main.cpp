@@ -31,6 +31,7 @@
 #include <Applications/Esquive/ThreadPlayer.h>
 #include <Applications/Esquive/config.h>
 
+#include <Applications/Esquive/ThreadDisplay.h>
 
 extern char __e_kernel,__b_kernel, __b_data, __e_data,  __b_stack, __e_load ;
 int i;
@@ -111,13 +112,12 @@ void demo_bochs_32() {
 }
 
 void demo_esquive() {
-    BochsScreen<Indexed8> vga(ARENA_WIDTH, ARENA_HEIGHT);
+    BochsScreen<Indexed8> vga(ARENE_L, ARENE_H);
     Keyboard keyboard;
     Arena arena;
 
     if (!vga.init())
         return;
-
     vga.set_palette(palette_vga);
 
     ThreadPlayer j1(&arena, &keyboard, 0,
@@ -127,30 +127,15 @@ void demo_esquive() {
     ThreadPlayer j2(&arena, &keyboard, 1,
         AZERTY::K_O, AZERTY::K_L,
         AZERTY::K_K, AZERTY::K_M);
+	
+	ThreadDisplay display(&vga, &arena); 
 
     j1.start();
     j2.start();
+	display.start();
 
-    while (true) {
-        arena.lock();
+	while (true) thread_yield();    
 
-        int x1 = arena.getPlayer(0)->getX();
-        int y1 = arena.getPlayer(0)->getY();
-
-        int x2 = arena.getPlayer(1)->getX();
-        int y2 = arena.getPlayer(1)->getY();
-
-        arena.unlock();
-
-        vga.clear(0);
-
-        vga.plot_square(x1, y1, PLAYER_SIZE, 4);
-        vga.plot_square(x2, y2, PLAYER_SIZE, 2);
-
-        vga.swapBuffer();
-
-        thread_yield();
-    }
 }
 
 extern "C" void Sextant_main(unsigned long magic, unsigned long addr){

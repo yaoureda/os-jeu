@@ -21,7 +21,7 @@ void ThreadPlayer::run() {
 
     while (true) {
 
-        while (tickCount - lastTick < PLAYER_PERIOD)
+        while (tickCount - lastTick < PERIODE_JOUEUR)
             Yield();
 
         lastTick = tickCount;

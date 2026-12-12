@@ -5,8 +5,8 @@ Arena::Arena() {
     players[0].init(50, 100);
     players[1].init(250, 100);
 
-    bx = ARENA_WIDTH / 2;
-    by = ARENA_HEIGHT / 2;
+    bx = ARENE_L / 2;
+    by = ARENE_H / 2;
 
     dx = 1;
     dy = 1;
@@ -32,22 +32,22 @@ Player* Arena::getPlayer(int id) {
 }
 
 void Arena::movePlayerUp(int id) {
-    if (players[id].getY() > WALL_SIZE)
+    if (players[id].getY() > MUR)
         players[id].moveUp();
 }
 
 void Arena::movePlayerDown(int id) {
-    if (players[id].getY() < ARENA_HEIGHT - WALL_SIZE - PLAYER_SIZE)
+    if (players[id].getY() < ARENE_H - MUR - TAILLE_JOUEUR)
         players[id].moveDown();
 }
 
 void Arena::movePlayerLeft(int id) {
-    if (players[id].getX() > WALL_SIZE)
+    if (players[id].getX() > MUR)
         players[id].moveLeft();
 }
 
 void Arena::movePlayerRight(int id) {
-    if (players[id].getX() < ARENA_WIDTH - WALL_SIZE - PLAYER_SIZE)
+    if (players[id].getX() < ARENE_L - MUR - TAILLE_JOUEUR)
         players[id].moveRight();
 }
 
