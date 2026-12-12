@@ -8,12 +8,13 @@ LIEUR_OPTION=LIEUR_$(OS)
 ##Pour Mac
 CPP_Darwin=i386-elf-g++-4.3.2
 LD_Darwin=i386-elf-ld
+COMPOP_Darwin=
 
 #-------------------
 ##Pour Linux
 CPP_Linux=g++
 LD_Linux=ld
-COMPOP_Linux=-fno-stack-protector -m32
+COMPOP_Linux=-fno-stack-protector -m32 -mno-mmx -mno-sse -mno-sse2
 LIEUR_Linux=-m elf_i386
 QEMU=qemu-system-i386 
 
@@ -27,7 +28,7 @@ LD_WindowsNT=ld
 
 # -O3 : optimisation du code genere, pour tous les systemes
 # -mno-mmx -mno-sse -mno-sse2 : le noyau n'active pas SSE, le compilateur ne doit pas en generer
-CPPFLAGS  = -gdwarf-2 -g3 -O3 -Wall -fno-builtin -fno-rtti -fno-exceptions -fno-asynchronous-unwind-tables -nostdinc -mno-mmx -mno-sse -mno-sse2 $($(COMPILATEUR_OPTION))
+CPPFLAGS  = -gdwarf-2 -g3 -O3 -Wall -fno-builtin -fno-rtti -fno-exceptions -fno-asynchronous-unwind-tables -nostdinc $($(COMPILATEUR_OPTION))
 LDFLAGS = --warn-common -nostdlib $($(LIEUR_OPTION))
 
 PWD :=.
