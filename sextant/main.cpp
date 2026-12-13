@@ -33,6 +33,8 @@
 #include <Applications/Esquive/ThreadBall.h>
 #include <Applications/Esquive/ThreadDisplay.h>
 
+#include <Applications/Esquive/Sprites.h>
+
 extern char __e_kernel,__b_kernel, __b_data, __e_data,  __b_stack, __e_load ;
 int i;
 
@@ -128,13 +130,18 @@ void demo_esquive() {
         AZERTY::K_O, AZERTY::K_L,
         AZERTY::K_K, AZERTY::K_M);
 	
-		ThreadBall balle(&arena);
-		ThreadDisplay display(&vga, &arena); 
+	ThreadBall balle(&arena);
+	ThreadDisplay display(&vga, &arena); 
 	
+	/* La partie commence quand on appuie sur espace */
+	display.start();
+
+    while (!keyboard.is_pressed(AZERTY::K_SPACE))   // attend la touche Espace
+        thread_yield();                            
+
     j1.start();
     j2.start();
-		balle.start();
-		display.start();
+	balle.start();
 
 	while (true) thread_yield();    
 
