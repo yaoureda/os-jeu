@@ -16,7 +16,7 @@
 #define COULEUR_FOND       1  // couleur du fond
 #define COULEUR_MUR        15 // couleur des murs
 #define PERIODE_AFFICHAGE  16 // temps entre deux images (ms)
-
+#define COULEUR_FIN    28     // couleur du fond de l'écran de fin
 
 /* Constantes des joueurs */
 #define PERIODE_JOUEUR     10 // temps entre deux pas de joueur (ms)
