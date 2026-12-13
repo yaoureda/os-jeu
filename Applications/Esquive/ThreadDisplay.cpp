@@ -27,7 +27,7 @@ void ThreadDisplay::drawWalls() {
 /* Dessine l'écran de fin : on met le sprite du gagnant au centre */
 void ThreadDisplay::drawEnd(int winner) {
     unsigned char *sprite = (winner == 0) ? sprite_joueur1 : sprite_joueur2;  // sprite du gagnant
-    screen->clear(COULEUR_FOND);
+    screen->clear(COULEUR_FIN);
     drawWalls();
     screen->plot_sprite(sprite, TAILLE_JOUEUR, TAILLE_JOUEUR,
                         (ARENE_L - TAILLE_JOUEUR) / 2, (ARENE_H - TAILLE_JOUEUR) / 2);
