@@ -5,8 +5,8 @@
 #define ESQUIVE_CONFIG_H
 
 /* Constantes partagées */
-#define ARENE_L        320    // largeur écran
-#define ARENE_H        200    // hauteur écran
+#define ARENE_L        640    // largeur écran
+#define ARENE_H        400    // hauteur écran
 #define MUR            8      // épaisseur mur
 #define TAILLE_JOUEUR  16     // taille joueur
 #define TAILLE_BALLE   8      // taille balle
@@ -19,11 +19,11 @@
 #define COULEUR_FIN    28     // couleur du fond de l'écran de fin
 
 /* Constantes des joueurs */
-#define PERIODE_JOUEUR     10 // temps entre deux pas de joueur (ms)
+#define PERIODE_JOUEUR     5 // temps entre deux pas de joueur (ms)
 
 
 /* Constantes de la balle */
-#define PAS_BALLE    2
+#define PAS_BALLE    4
 #define PERIODE_BALLE  15
 
 #endif
