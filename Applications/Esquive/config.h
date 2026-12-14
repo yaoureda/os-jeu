@@ -27,6 +27,6 @@
 #define PAS_BALLE    4
 #define PERIODE_BALLE  40
 #define PERIODE_BALLE_MIN  6     // vitesse max de la balle
-#define ACCELERATION_MS    5000  // accélération de la balle toutes les 5 secondes
+#define ACCELERATION_MS    1000  // accélération de la balle toutes les 5 secondes
 
 #endif
