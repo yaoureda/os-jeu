@@ -16,6 +16,7 @@ class ThreadDisplay : public Threads {
     BochsScreen<Indexed8> *screen;         // écran 
     Arena *arena;                          // état du jeu partagé avec les autres threads
 
+    void drawCourt();                      // dessine le filet et les lignes du terrain
     void drawWalls();                      // dessine les 4 murs
     void drawEnd(int winner);              // dessine l'écran de fin
 

@@ -11,6 +11,28 @@
 extern volatile int tickCount;                 
 
 
+/* Dessine le filet et les lignes des zones de service */
+void ThreadDisplay::drawCourt() {
+    const int centerX = ARENE_L / 2;
+    const int centerY = ARENE_H / 2;
+    const int courtTop = MUR + 16;
+    const int courtBottom = ARENE_H - MUR - 16;
+    const int serviceLeft = centerX - ARENE_L / 8;
+    const int serviceRight = centerX + ARENE_L / 8;
+
+    for (int y = MUR; y < ARENE_H - MUR; y += 4)
+        screen->plot_square(centerX - 2, y, 4, COULEUR_LIGNE_TERRAIN);
+
+    for (int y = courtTop; y < courtBottom; y += 2) {
+        screen->plot_square(serviceLeft, y, 2, COULEUR_LIGNE_TERRAIN);
+        screen->plot_square(serviceRight, y, 2, COULEUR_LIGNE_TERRAIN);
+    }
+
+    for (int x = serviceLeft; x < serviceRight; x += 2)
+        screen->plot_square(x, centerY, 2, COULEUR_LIGNE_TERRAIN);
+}
+
+
 /* Dessine les murs */
 void ThreadDisplay::drawWalls() {
     int t = (tickCount / 60) % 30; // durée pour faire changer la couleur du mur            
@@ -72,6 +94,7 @@ void ThreadDisplay::run() {
 
         /* 4. Dessiner l'image complète du jeu à partir des positions copiées juste avant */
         screen->clear(COULEUR_FOND);
+        drawCourt();
         drawWalls();
         screen->plot_sprite(sprite_joueur1, TAILLE_JOUEUR, TAILLE_JOUEUR, x1, y1);
         screen->plot_sprite(sprite_joueur2, TAILLE_JOUEUR, TAILLE_JOUEUR, x2, y2);

@@ -13,7 +13,8 @@
 
 
 /* Constantes d'affichage */
-#define COULEUR_FOND       1  // couleur du fond
+#define COULEUR_FOND       200 // vert du terrain
+#define COULEUR_LIGNE_TERRAIN 15 // lignes blanches du terrain
 #define COULEUR_MUR        15 // couleur des murs
 #define PERIODE_AFFICHAGE  16 // temps entre deux images (ms)
 #define COULEUR_FIN    28     // couleur du fond de l'écran de fin
