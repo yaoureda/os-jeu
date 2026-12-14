@@ -89,7 +89,7 @@ void ThreadDisplay::run() {
         /* 3. Fin de partie : écran de fin puis arrêt du thread */
         if (finished) {
             drawEnd(winner);
-            return;
+            continue;
         }
 
         /* 4. Dessiner l'image complète du jeu à partir des positions copiées juste avant */

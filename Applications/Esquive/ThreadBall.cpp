@@ -46,8 +46,11 @@ void ThreadBall::run() {
         arena->lock();
 
         if (arena->isFinished()) {
+            periode = PERIODE_BALLE;
+            lastAccel = tickCount;
+            
             arena->unlock();
-            return;
+            continue;
         }
 
         int bx = arena->getBallX();
@@ -83,8 +86,7 @@ void ThreadBall::run() {
 
             if (collision(nx, ny, TAILLE_BALLE, px, py, TAILLE_JOUEUR)) {
                 arena->endGame(1 - j);
-                arena->unlock();
-                return;
+                break;
             }
         }
 

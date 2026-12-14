@@ -30,7 +30,7 @@ void ThreadPlayer::run() {
 
         if (arena->isFinished()) {
             arena->unlock();
-            return;
+            continue;
         }
 
         if (keyboard->is_pressed(keyUp))
