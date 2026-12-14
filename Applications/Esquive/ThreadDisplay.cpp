@@ -13,13 +13,16 @@ extern volatile int tickCount;
 
 /* Dessine les murs */
 void ThreadDisplay::drawWalls() {
+    int t = (tickCount / 60) % 30; // durée pour faire changer la couleur du mur            
+    int niveau = (t < 15) ? t : 29 - t; // changement de coueleur (on monte d'un cran puis on redescend = pulsation)
+    int couleur = 128 + niveau;  // couleur finale des murs 
     for (int x = 0; x < ARENE_L; x += MUR) {
-        screen->plot_square(x, 0, MUR, COULEUR_MUR);              // mur du haut
-        screen->plot_square(x, ARENE_H - MUR, MUR, COULEUR_MUR);  // mur du bas
+        screen->plot_square(x, 0, MUR, couleur);              // mur du haut
+        screen->plot_square(x, ARENE_H - MUR, MUR, couleur);  // mur du bas
     }
     for (int y = 0; y < ARENE_H; y += MUR) {
-        screen->plot_square(0, y, MUR, COULEUR_MUR);              // mur de gauche
-        screen->plot_square(ARENE_L - MUR, y, MUR, COULEUR_MUR);  // mur de droite
+        screen->plot_square(0, y, MUR, couleur);              // mur de gauche
+        screen->plot_square(ARENE_L - MUR, y, MUR, couleur);  // mur de droite
     }
 }
 

@@ -27,13 +27,21 @@ bool ThreadBall::collision(int ax, int ay, int ta, int bx, int by, int tb) {
 
 void ThreadBall::run() {
     int lastTick = tickCount;
-
+    int periode = PERIODE_BALLE;              // periode de la balle 
+    int lastAccel = tickCount;                // moment de la dernière accélération
+    
     while (true) {
 
-        while (tickCount - lastTick < PERIODE_BALLE)
+        while (tickCount - lastTick < periode)
             Yield();
 
         lastTick = tickCount;
+
+        /* Accélération de la balle toutes les ACCELERATION_MS */
+        if (tickCount - lastAccel >= ACCELERATION_MS && periode > PERIODE_BALLE_MIN) {
+            periode--;
+            lastAccel = tickCount;
+        }
 
         arena->lock();
 
