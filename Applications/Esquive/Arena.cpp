@@ -2,6 +2,10 @@
 #include "config.h"
 
 Arena::Arena() {
+    init();
+}
+
+void Arena::init() {
     players[0].init(ARENE_L / 6, (ARENE_H - TAILLE_JOUEUR) / 2);
     players[1].init(ARENE_L - ARENE_L / 6 - TAILLE_JOUEUR,
                     (ARENE_H - TAILLE_JOUEUR) / 2);
@@ -93,4 +97,9 @@ int Arena::getWinner() {
 void Arena::endGame(int id) {
     finished = true;
     winner = id;
+}
+
+
+void Arena::reset() {
+    init();
 }

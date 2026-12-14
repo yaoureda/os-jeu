@@ -17,6 +17,7 @@ class Arena {
 
 public:
     Arena();
+    void init();
 
     // Synchronisation
     void lock();
@@ -42,6 +43,8 @@ public:
     bool isFinished();
     int getWinner();
     void endGame(int winner);
+
+    void reset();
 };
 
 #endif
