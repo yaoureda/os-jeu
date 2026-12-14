@@ -8,8 +8,8 @@
 #define ARENE_L        640    // largeur écran
 #define ARENE_H        400    // hauteur écran
 #define MUR            8      // épaisseur mur
-#define TAILLE_JOUEUR  16     // taille joueur
-#define TAILLE_BALLE   8      // taille balle
+#define TAILLE_JOUEUR  32     // taille joueur agrandie en 2x
+#define TAILLE_BALLE   16     // taille balle agrandie en 2x
 
 
 /* Constantes d'affichage */
