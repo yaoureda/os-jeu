@@ -143,8 +143,21 @@ void demo_esquive() {
     j2.start();
 	balle.start();
 
-	while (true) thread_yield();    
+    //Redémarrage de la partie
+    while (true) {
+        if (keyboard.is_pressed(AZERTY::K_R)) {
+            arena.lock();
+			if (arena.isFinished())
+				arena.reset();
+            arena.unlock();
 
+            // Attendre le relâchement de la touche R
+            while (keyboard.is_pressed(AZERTY::K_R))
+                thread_yield();
+        }
+
+        thread_yield();
+    }   
 }
 
 extern "C" void Sextant_main(unsigned long magic, unsigned long addr){
