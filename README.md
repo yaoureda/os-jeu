@@ -1,5 +1,11 @@
 # Esquive : Anti-Tennis
 
+## Auteurs
+
+Adrien BUECHER <br>
+Ossama EL HADARY <br>
+Reda YAOU
+
 ## Présentation du jeu
 
 Esquive est un jeu à deux joueurs développé sur le système d'exploitation Sextant. Le but du jeu est d'éviter la balle, qui rebondit sur les murs de l'arène et accélère progressivement au cours de la partie.
